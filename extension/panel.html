@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>tldw-nugget</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 8px; display: flex; flex-direction: column; gap: 8px; }
+    textarea { width: 100%; box-sizing: border-box; height: 60vh; font: 12px ui-monospace, monospace; }
+    label { display: block; margin: 4px 0; }
+    input, select { width: 100%; box-sizing: border-box; }
+    #status { color: #666; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <button id="go">Summarize this video</button>
+  <div id="status" role="status"></div>
+  <textarea id="out" aria-label="Generated note"></textarea>
+  <div>
+    <button id="copy">Copy</button>
+    <button id="obsidian">Open in Obsidian</button>
+  </div>
+  <details>
+    <summary>Settings</summary>
+    <form id="settings">
+      <label>LLM base URL (OpenAI-compatible) <input name="baseURL" type="url" required></label>
+      <label>Model <input name="model" required placeholder="a name from `ollama list` or your provider"></label>
+      <label>API key (empty for Ollama) <input name="apiKey" type="password" autocomplete="off"></label>
+      <label>Format
+        <select name="format">
+          <option value="markdown">Obsidian / markdown</option>
+          <option value="logseq">Logseq</option>
+        </select>
+      </label>
+      <label>Obsidian vault (empty = last opened) <input name="vault"></label>
+      <button>Save</button>
+    </form>
+  </details>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

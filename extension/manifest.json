@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "tldw-nugget",
+  "version": "0.1.0",
+  "description": "Minimal, timestamped Obsidian/Logseq notes from the YouTube video you're on.",
+  "action": { "default_title": "tldw-nugget" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "panel.html" },
+  "permissions": ["sidePanel", "scripting", "storage"],
+  "host_permissions": ["https://www.youtube.com/*"],
+  "optional_host_permissions": ["*://*/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}
