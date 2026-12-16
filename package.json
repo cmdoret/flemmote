@@ -2,12 +2,6 @@
   "name": "tldw-nugget",
   "private": true,
   "type": "module",
-  "scripts": {
-    "build:wasm": "cargo build --release --target wasm32-unknown-unknown && wasm-bindgen --target web --out-dir extension/pkg target/wasm32-unknown-unknown/release/tldw_nugget.wasm",
-    "build": "npm run build:wasm && tsc",
-    "test": "cargo test",
-    "lint": "cargo fmt --check && cargo clippy --all-targets -- -D warnings"
-  },
   "devDependencies": {
     "@types/chrome": "^0.3.10",
     "typescript": "^7.0.2"
