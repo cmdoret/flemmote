@@ -6,12 +6,20 @@ use serde_json::{Value, json};
 use crate::transcript::Transcript;
 use crate::{Error, Meta};
 
+// Word limits and a before/after example steer length better than "be concise". The example is
+// off-topic on purpose: models copy an example's content, not only its style.
 const SYSTEM_PROMPT: &str = "You turn video transcripts into minimal notes for a personal knowledge base. \
 Keep only information worth remembering: key claims, facts, numbers, definitions, recommendations and conclusions. \
-Skip intros, sponsors, calls to subscribe, filler and repetition. \
-Each transcript line starts with [t=SECONDS]. Every point must use the t of the line where its information is stated. \
-Write 5 to 15 short points depending on how dense the video is, in the language of the transcript. \
-Also write a one or two sentence summary and up to 5 lowercase topic tags. Answer with JSON only.";
+Skip intros, sponsors, calls to subscribe, anecdotes, filler and repetition. \
+Each transcript line starts with [t=SECONDS]. Every point must use the t of the line where its information is stated.\n\
+Write tersely, like a cheat sheet:\n\
+- summary: one sentence of at most 20 words.\n\
+- points: 3 to 12, depending on how much is worth remembering. One fact each, at most 12 words. \
+Keep names and numbers. Drop adjectives, examples, comparisons and explanations, unless they are the fact. \
+For example, not \"The new battery lasts about 20 hours, which means you can work a whole day without charging it.\" \
+but \"Battery lasts about 20 hours.\"\n\
+- tags: up to 5 lowercase topics.\n\
+Write in the language of the transcript. Answer with JSON only.";
 
 /// Characters of the video description sent as context.
 const DESCRIPTION_CHARS: usize = 500;
