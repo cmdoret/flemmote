@@ -2,3 +2,6 @@ target/
 node_modules/
 extension/pkg/
 extension/panel.js
+
+# direnv
+.direnv/
