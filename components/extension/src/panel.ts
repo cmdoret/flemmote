@@ -13,6 +13,7 @@ const DEFAULTS: Settings = { baseURL: "http://localhost:11434/v1", model: "", ap
 interface Player extends HTMLElement {
   getPlayerResponse?(): PlayerResponse | undefined;
   loadModule?(name: string): void;
+  unloadModule?(name: string): void;
   setOption?(module: string, option: string, value: unknown): void;
 }
 interface PlayerResponse {
@@ -65,28 +66,42 @@ async function grabCaptions() {
 
   const fetchJson3 = async (url: string): Promise<Json3 | null> => {
     try {
-      const text = await (await fetch(url.replace(/&fmt=[^&]*/, "") + "&fmt=json3")).text();
+      const u = new URL(url, location.href);
+      u.searchParams.set("fmt", "json3");
+      const text = await (await fetch(u)).text();
       return text ? JSON.parse(text) : null;
     } catch {
       return null;
     }
   };
+  // The last caption URL the player fetched for this video, with its PO token (pot). Our own
+  // baseUrl fetch is in the timings too, without one: YouTube answers it with nothing.
+  const playerUrl = () =>
+    performance
+      .getEntriesByType("resource")
+      .map((e) => e.name)
+      .filter((n) => n.includes("/api/timedtext") && n.includes(`v=${meta.id}`) && /[?&]pot=/.test(n))
+      .at(-1);
+
   let data = await fetchJson3(track.baseUrl);
   if (!data) {
-    // timedtext may require the player's PO token: turn captions on and reuse the URL the player fetches.
-    performance.clearResourceTimings();
-    player.loadModule?.("captions");
-    player.setOption?.("captions", "track", { languageCode: track.languageCode });
-    for (let i = 0; i < 20 && !data; i++) {
-      await new Promise((r) => setTimeout(r, 250));
-      const url = performance
-        .getEntriesByType("resource")
-        .map((e) => e.name)
-        .find((n) => n.includes("/api/timedtext") && n.includes(`v=${meta.id}`));
-      if (url) data = await fetchJson3(url);
+    // timedtext wants a PO token: reuse the player's URL, if captions are on already.
+    let url = playerUrl();
+    if (!url) {
+      // Reload captions, so that the player fetches them. Clear the timings first: once full, they record nothing.
+      performance.clearResourceTimings();
+      player.unloadModule?.("captions");
+      player.loadModule?.("captions");
+      player.setOption?.("captions", "track", { languageCode: track.languageCode });
+      for (let i = 0; i < 20 && !url; i++) {
+        await new Promise((r) => setTimeout(r, 250));
+        url = playerUrl();
+      }
     }
+    if (!url) return { error: "The player did not load captions. Play the video for a second, then retry." };
+    data = await fetchJson3(url);
   }
-  if (!data) return { error: "Could not fetch captions. Turn on CC in the player and retry." };
+  if (!data) return { error: "YouTube returned no captions. Reload the page, then retry." };
 
   const cues = (data.events ?? []).flatMap(({ tStartMs, segs }) =>
     segs ? [{ start: tStartMs / 1000, text: segs.map((s) => s.utf8).join("") }] : [],

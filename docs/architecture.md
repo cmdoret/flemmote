@@ -48,5 +48,5 @@ sequenceDiagram
 - **Single pass:** a 1 h video is about 15k tokens, so there is no map-reduce.
 - **Captions come from the page:**
   - The script reads the player response and fetches the caption track as `json3`.
-  - If that comes back empty (PO token required), it turns captions on and reuses the `timedtext` URL the player fetched.
+  - If that comes back empty (PO token required), it reuses the `timedtext` URL the player fetched, which carries the token. If captions are off, it reloads the player's captions module first, so the player fetches one.
 - **No bundler.** `wasm-bindgen --target web` produces an ES module, and `tsc` emits `panel.js` next to it in `.output/extension/`, with the static files.
