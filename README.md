@@ -19,7 +19,7 @@ git clone https://github.com/cmdoret/tldw-nugget && cd tldw-nugget
 nix develop --command just build
 ```
 
-Load it: open `chrome://extensions`, turn on Developer mode, click *Load unpacked*, and select `extension/`.
+Load it: open `chrome://extensions`, turn on Developer mode, click *Load unpacked*, and select `components/extension/src/`.
 Click the toolbar icon to open the side panel, then fill in *Settings*.
 
 ## LLM backends

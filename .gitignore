@@ -1,7 +1,7 @@
 target/
 node_modules/
-extension/pkg/
-extension/panel.js
+components/extension/src/pkg/
+components/extension/src/panel.js
 
 # direnv
 .direnv/

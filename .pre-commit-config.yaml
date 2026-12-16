@@ -9,6 +9,6 @@ repos:
         pass_filenames: true
       - id: lint # Only Rust, flake lint is slow -> CI only
         name: Lint code.
-        entry: just extension::lint
+        entry: just rust::lint
         language: system
         pass_filenames: false

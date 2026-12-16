@@ -10,7 +10,7 @@
 
 ## 2. v2: native host + CLI (videos without captions, no playback)
 
-Same crate, adding a native `src/main.rs`:
+Same crate, adding a native `components/core/src/main.rs`:
 
 - `tldw-nugget <url> [--format]`: CLI.
 - `tldw-nugget --native-host`: Chrome/Firefox native messaging (length-prefixed JSON over stdio).

@@ -26,13 +26,13 @@ sequenceDiagram
 
 | File | Role |
 |---|---|
-| `src/lib.rs` | `Video`, the whole WASM API. It parses the page data once, then builds the request and renders the response. |
-| `src/transcript.rs` | Merges caption cues into ~20 s segments and snaps timestamps onto them. |
-| `src/llm.rs` | Chat-completions protocol: system prompt, JSON schema, response parsing. |
-| `src/note.rs` | Markdown and Logseq renderers. |
-| `extension/panel.ts` | I/O only: caption grab, LLM fetch, UI, settings (`chrome.storage.local`). |
-| `extension/background.js` | One line: open the side panel when the toolbar icon is clicked. |
-| `extension/manifest.json` | MV3. Host permission for youtube.com. LLM origin is requested at save time. CSP allows `wasm-unsafe-eval`. |
+| `components/core/src/lib.rs` | `Video`, the whole WASM API. It parses the page data once, then builds the request and renders the response. |
+| `components/core/src/transcript.rs` | Merges caption cues into ~20 s segments and snaps timestamps onto them. |
+| `components/core/src/llm.rs` | Chat-completions protocol: system prompt, JSON schema, response parsing. |
+| `components/core/src/note.rs` | Markdown and Logseq renderers. |
+| `components/extension/src/panel.ts` | I/O only: caption grab, LLM fetch, UI, settings (`chrome.storage.local`). |
+| `components/extension/src/background.js` | One line: open the side panel when the toolbar icon is clicked. |
+| `components/extension/src/manifest.json` | MV3. Host permission for youtube.com. LLM origin is requested at save time. CSP allows `wasm-unsafe-eval`. |
 
 ## Key choices
 

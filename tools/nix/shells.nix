@@ -12,7 +12,7 @@ let
     rustc # ships the wasm32-unknown-unknown std
     rustfmt
     treefmt
-    wasm-bindgen-cli_0_2_130 # must match the wasm-bindgen pin in Cargo.toml
+    wasm-bindgen-cli_0_2_130 # must match the wasm-bindgen pin in components/core/Cargo.toml
   ];
   devTools = with pkgs; [
     prek

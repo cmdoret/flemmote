@@ -11,7 +11,7 @@ just setup     # git hooks
 ```
 
 The Nix dev shell has the whole toolchain: Rust with the wasm32 target, `wasm-bindgen-cli`, Node and just.
-Without Nix, install these yourself, with `wasm-bindgen-cli` at the version pinned in `Cargo.toml`.
+Without Nix, install these yourself, with `wasm-bindgen-cli` at the version pinned in `components/core/Cargo.toml`.
 
 ## Tasks
 
@@ -22,7 +22,7 @@ We use just as a task runner:
 | `just test` | cargo test |
 | `just lint` | clippy, `nix flake check` |
 | `just format` | rustfmt, nixfmt |
-| `just build` | the extension, in place: `extension/pkg/` and `extension/panel.js` |
+| `just build` | the extension, in place: `components/extension/src/{pkg/,panel.js}` |
 | `just update` | Cargo, npm and flake locks |
 | `just` | show every recipe |
 

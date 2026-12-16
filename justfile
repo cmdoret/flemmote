@@ -2,9 +2,12 @@ set positional-arguments
 root_dir := justfile_directory()
 nu_log := root_dir / "tools/nu/log.nu"
 
-# Build, test and lint the extension and its WASM core
+# Manage the WASM core: components/core
 [group("modules")]
-mod extension 'tools/just/extension.just'
+mod rust 'tools/just/rust.just'
+# Manage the extension: components/extension
+[group("modules")]
+mod ts 'tools/just/ts.just'
 # Manage nix outputs
 [group("modules")]
 mod nix 'tools/just/nix.just'
@@ -22,19 +25,19 @@ setup:
 
 # Run tests
 [group("tooling")]
-test: extension::test
+test: rust::test
 
 # Lint repo
 [group("tooling")]
-lint: extension::lint nix::lint
+lint: rust::lint nix::lint
 
-# Build the extension into extension/, to load unpacked
+# Build the extension into components/extension/src, to load unpacked
 [group("tooling")]
-build: extension::build
+build: rust::build ts::build
 
 # Update all lock files
 [group("tooling")]
-update: extension::update nix::update
+update: rust::update ts::update nix::update
 
 # Format repo
 [group("tooling")]
