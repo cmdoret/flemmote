@@ -3,6 +3,7 @@ set shell := ["bash", "-cue"]
 
 root_dir := justfile_directory()
 ext_dir := root_dir / "components/extension"
+out_dir := root_dir / ".output/extension"
 nu_log := root_dir / "tools/nu/log.nu"
 
 # List the recipes
@@ -10,10 +11,11 @@ nu_log := root_dir / "tools/nu/log.nu"
 default:
   @just -f "{{source_file()}}" --list --unsorted
 
-# Build the panel into src/panel.js. tsc checks it against the bindings: rust::build first.
+# Build the extension into .output/extension. tsc checks it against the bindings: rust::build first.
 build: npm-ci
   @"{{nu_log}}" info "Building panel..."
   cd "{{ext_dir}}" && npx tsc
+  cd "{{ext_dir}}/src" && cp manifest.json panel.html background.js "{{out_dir}}/"
 
 # Update the npm dependencies within their version ranges
 update:

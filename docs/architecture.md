@@ -49,4 +49,4 @@ sequenceDiagram
 - **Captions come from the page:**
   - The script reads the player response and fetches the caption track as `json3`.
   - If that comes back empty (PO token required), it turns captions on and reuses the `timedtext` URL the player fetched.
-- **No bundler.** `wasm-bindgen --target web` produces an ES module, and `tsc` emits `panel.js` next to `panel.ts`.
+- **No bundler.** `wasm-bindgen --target web` produces an ES module, and `tsc` emits `panel.js` next to it in `.output/extension/`, with the static files.

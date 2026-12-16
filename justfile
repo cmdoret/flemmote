@@ -31,7 +31,7 @@ test: rust::test
 [group("tooling")]
 lint: rust::lint nix::lint
 
-# Build the extension into components/extension/src, to load unpacked
+# Build the extension into .output/extension, to load unpacked
 [group("tooling")]
 build: rust::build ts::build
 

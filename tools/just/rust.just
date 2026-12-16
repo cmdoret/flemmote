@@ -21,11 +21,11 @@ lint *args:
   @"{{nu_log}}" info "Linting rust code..."
   cd "{{core_dir}}" && cargo clippy --all-targets "$@" -- -D warnings
 
-# Build the WASM core and its bindings into the extension's src/pkg
+# Build the WASM core and its bindings into .output/extension/pkg
 build:
   @"{{nu_log}}" info "Building wasm core..."
   cd "{{core_dir}}" && cargo build --release --target wasm32-unknown-unknown
-  wasm-bindgen --target web --out-dir "{{root_dir}}/components/extension/src/pkg" "{{wasm}}"
+  wasm-bindgen --target web --out-dir "{{root_dir}}/.output/extension/pkg" "{{wasm}}"
 
 # Update the dependencies within their version ranges
 update:

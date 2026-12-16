@@ -22,7 +22,7 @@ We use just as a task runner:
 | `just test` | cargo test |
 | `just lint` | clippy, `nix flake check` |
 | `just format` | rustfmt, nixfmt |
-| `just build` | the extension, in place: `components/extension/src/{pkg/,panel.js}` |
+| `just build` | the extension, into `.output/extension/` |
 | `just update` | Cargo, npm and flake locks |
 | `just` | show every recipe |
 
