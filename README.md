@@ -1,7 +1,6 @@
 # tldw-nugget
 
-Minimal, timestamped notes from the YouTube video you're watching, for Obsidian or Logseq.
-It's a remake of [yt2logseq](https://github.com/cmdoret/yt2logseq).
+Generate minimal timestamped notes from a Youtube video, using the format of your favourite note-taking system.
 
 How it works:
 1. A browser extension (Chrome MV3) reads the video's captions from the page.
@@ -11,18 +10,13 @@ How it works:
 - **Obsidian / markdown:** `- [01:23](https://youtu.be/ID?t=83) point`. These links work in any markdown app. Plugins such as Timecodes or Media Extended play them inside Obsidian.
 - **Logseq:** `{{video url}}` with child blocks `{{youtube-timestamp 83}} point`, which seek the embedded video.
 
-## Build
+## Install
 
-Requirements: Rust with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` matching the version pinned in `Cargo.toml`, and Node.
+Build it with [Nix](https://nixos.org/download):
 
 ```sh
-rustup target add wasm32-unknown-unknown
-rustup component add clippy rustfmt
-cargo install wasm-bindgen-cli --version 0.2.130
-npm install
-npm test        # cargo test
-npm run lint    # rustfmt + clippy
-npm run build   # -> extension/pkg/ + extension/panel.js
+git clone https://github.com/cmdoret/tldw-nugget && cd tldw-nugget
+nix develop --command just build
 ```
 
 Load it: open `chrome://extensions`, turn on Developer mode, click *Load unpacked*, and select `extension/`.
@@ -44,3 +38,4 @@ Without `OLLAMA_CONTEXT_LENGTH`, Ollama silently truncates long transcripts. A 1
 
 - [Architecture](docs/architecture.md)
 - [Plan / next steps](docs/plan.md)
+- [Contributing](docs/contributing.md)
