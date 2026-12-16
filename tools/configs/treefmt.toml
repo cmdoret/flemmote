@@ -1,0 +1,11 @@
+# Plain treefmt config: `just format`. The Nix dev shells ship the formatters.
+
+[formatter.nixfmt]
+command = "nixfmt"
+includes = ["*.nix"]
+
+# rustfmt.toml sets the style; the edition is Cargo.toml's, which only cargo fmt reads.
+[formatter.rustfmt]
+command = "rustfmt"
+options = ["--edition", "2024"]
+includes = ["*.rs"]
