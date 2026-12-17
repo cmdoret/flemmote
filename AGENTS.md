@@ -39,3 +39,13 @@ Run inside the dev shell (`nix develop`, or direnv).
 `.agents/skills/sdsc-ordes/` (just, nix) and `.agents/skills/rust/` (Rust), synced from
 `tools/vendir/vendir.yml` by `just agents::sync`, which also links each skill into
 `.claude/skills/`.
+
+## Approach
+
+Focus on keeping the repository readable, clean and maintainable:
+- Always check rust code against the skills for conventions and patterns.
+- Avoid overengineering or unnecessary complexity.
+- Keep comments lean, only mention what is directly relevant.
+- When making tests, ensure test case are not redundant. Only test our code, not underlying libraries.
+
+Do not repeat the same information multiple times throughout the repository unless it is of critical importance.
