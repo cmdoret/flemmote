@@ -20,15 +20,15 @@ We use just as a task runner:
 | | |
 |---|---|
 | `just test` | cargo test |
-| `just lint` | clippy, `nix flake check` |
-| `just format` | rustfmt, nixfmt |
+| `just lint` | clippy, biome, `nix flake check` |
+| `just format` | rustfmt, biome, nixfmt |
 | `just build` | the extension, into `.output/extension/` |
 | `just update` | Cargo, npm and flake locks |
 | `just` | show every recipe |
 
 The git hooks format and lint on commit. CI runs the same recipes in the `ci` dev shell.
 
-`tsc` type-checks the panel against the WASM bindings, so `just build` checks the TypeScript, not `just lint`.
+`tsc` type-checks the panel against the WASM bindings, so `just build` type-checks the TypeScript, not `just lint`.
 
 ## Code
 

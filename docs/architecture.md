@@ -10,7 +10,7 @@ sequenceDiagram
 
     U->>P: Summarize
     P->>Y: executeScript(grabCaptions)
-    Y-->>P: {meta, cues} from json3 captions
+    Y-->>P: {meta, events} from json3 captions
     P->>W: new Video(page)
     P->>W: video.request(model)
     W-->>P: chat-completions body + JSON schema
@@ -27,7 +27,7 @@ sequenceDiagram
 | File | Role |
 |---|---|
 | `components/core/src/lib.rs` | `Video`, the whole WASM API. It parses the page data once, then builds the request and renders the response. |
-| `components/core/src/transcript.rs` | Merges caption cues into ~20 s segments and snaps timestamps onto them. |
+| `components/core/src/transcript.rs` | Reads json3 caption events, merges them into ~20 s segments and snaps timestamps onto them. |
 | `components/core/src/llm.rs` | Chat-completions protocol: system prompt, JSON schema, response parsing. |
 | `components/core/src/note.rs` | Markdown and Logseq renderers. |
 | `components/extension/src/panel.ts` | I/O only: caption grab, LLM fetch, UI, settings (`chrome.storage.local`). |
