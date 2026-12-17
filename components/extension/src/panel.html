@@ -12,12 +12,12 @@
   </style>
 </head>
 <body>
-  <button id="go">Summarize this video</button>
+  <button id="go" type="button">Summarize this video</button>
   <div id="status" role="status"></div>
   <textarea id="out" aria-label="Generated note"></textarea>
   <div>
-    <button id="copy">Copy</button>
-    <button id="obsidian">Open in Obsidian</button>
+    <button id="copy" type="button">Copy</button>
+    <button id="obsidian" type="button">Open in Obsidian</button>
   </div>
   <details>
     <summary>Settings</summary>
@@ -32,7 +32,7 @@
         </select>
       </label>
       <label>Obsidian vault (empty = last opened) <input name="vault"></label>
-      <button>Save</button>
+      <button type="submit">Save</button>
     </form>
   </details>
   <script type="module" src="panel.js"></script>

@@ -7,7 +7,13 @@ interface Settings {
   format: "markdown" | "logseq";
   vault: string;
 }
-const DEFAULTS: Settings = { baseURL: "http://localhost:11434/v1", model: "", apiKey: "", format: "markdown", vault: "" };
+const DEFAULTS: Settings = {
+  baseURL: "http://localhost:11434/v1",
+  model: "",
+  apiKey: "",
+  format: "markdown",
+  vault: "",
+};
 
 // The parts of the YouTube page that grabCaptions reads.
 interface Player extends HTMLElement {
@@ -27,7 +33,7 @@ interface CaptionTrack {
   kind?: string;
 }
 interface Json3 {
-  events?: { tStartMs: number; segs?: { utf8: string }[] }[];
+  events?: unknown[];
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -40,35 +46,35 @@ function status(message: string) {
   $("status").textContent = message;
 }
 
-async function loadSettings() {
-  return (await chrome.storage.local.get(DEFAULTS)) as Settings;
+function loadSettings() {
+  return chrome.storage.local.get<Settings>(DEFAULTS);
 }
 
 /** Runs in the YouTube page (MAIN world), so it must be self-contained. */
 async function grabCaptions() {
   const player = document.querySelector<Player>("#movie_player");
-  const pr = player?.getPlayerResponse?.();
-  if (!player || !pr?.videoDetails) return { error: "Open a YouTube video page first." };
-  const d = pr.videoDetails;
+  const response = player?.getPlayerResponse?.();
+  if (!player || !response?.videoDetails) return { error: "Open a YouTube video page first." };
+  const details = response.videoDetails;
   const meta = {
-    id: d.videoId,
-    title: d.title,
-    channel: d.author,
-    published: (pr.microformat?.playerMicroformatRenderer?.publishDate ?? "").slice(0, 10),
-    description: d.shortDescription ?? "",
+    id: details.videoId,
+    title: details.title,
+    channel: details.author,
+    published: (response.microformat?.playerMicroformatRenderer?.publishDate ?? "").slice(0, 10),
+    description: details.shortDescription ?? "",
   };
 
   // Prefer a manual track in the spoken language (= the auto-caption language), then auto captions.
-  const tracks = pr.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
+  const tracks = response.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
   const asr = tracks.find((t) => t.kind === "asr");
-  const track = tracks.find((t) => t.kind !== "asr" && (!asr || t.languageCode === asr.languageCode)) ?? asr ?? tracks[0];
+  const track = tracks.find((t) => t.kind !== "asr" && (!asr || t.languageCode === asr.languageCode)) ?? asr;
   if (!track) return { error: "This video has no captions (local transcription is planned for v2)." };
 
   const fetchJson3 = async (url: string): Promise<Json3 | null> => {
     try {
-      const u = new URL(url, location.href);
-      u.searchParams.set("fmt", "json3");
-      const text = await (await fetch(u)).text();
+      const json3Url = new URL(url, location.href);
+      json3Url.searchParams.set("fmt", "json3");
+      const text = await (await fetch(json3Url)).text();
       return text ? JSON.parse(text) : null;
     } catch {
       return null;
@@ -79,8 +85,8 @@ async function grabCaptions() {
   const playerUrl = () =>
     performance
       .getEntriesByType("resource")
-      .map((e) => e.name)
-      .filter((n) => n.includes("/api/timedtext") && n.includes(`v=${meta.id}`) && /[?&]pot=/.test(n))
+      .map((entry) => entry.name)
+      .filter((name) => name.includes("/api/timedtext") && name.includes(`v=${meta.id}`) && /[?&]pot=/.test(name))
       .at(-1);
 
   let data = await fetchJson3(track.baseUrl);
@@ -103,20 +109,24 @@ async function grabCaptions() {
   }
   if (!data) return { error: "YouTube returned no captions. Reload the page, then retry." };
 
-  const cues = (data.events ?? []).flatMap(({ tStartMs, segs }) =>
-    segs ? [{ start: tStartMs / 1000, text: segs.map((s) => s.utf8).join("") }] : [],
-  );
-  return { meta, cues };
+  return { meta, events: data.events ?? [] };
 }
 
 async function summarize() {
   const settings = await loadSettings();
   if (!settings.model) throw new Error("Set a model in Settings first.");
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab?.id === undefined) throw new Error("No active tab.");
+  if (tab?.id === undefined || !tab.url?.startsWith("https://www.youtube.com/")) {
+    throw new Error("Open a YouTube video page first.");
+  }
 
   status("Reading captions…");
-  const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: "MAIN", func: grabCaptions });
+  const [injection] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    world: "MAIN",
+    func: grabCaptions,
+  });
+  const result = injection?.result;
   if (!result || "error" in result) throw new Error(result?.error ?? "Could not read the page.");
   const video = new Video(JSON.stringify(result));
 
@@ -124,7 +134,10 @@ async function summarize() {
   status(`Asking ${settings.model} (~${Math.round(body.length / 4)} tokens)…`);
   const res = await fetch(`${settings.baseURL.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...(settings.apiKey ? { Authorization: `Bearer ${settings.apiKey}` } : {}) },
+    headers: {
+      "Content-Type": "application/json",
+      ...(settings.apiKey ? { Authorization: `Bearer ${settings.apiKey}` } : {}),
+    },
     body,
   });
   if (!res.ok) throw new Error(`LLM error ${res.status}: ${await res.text()}`);
@@ -157,7 +170,12 @@ for (const [name, value] of Object.entries(await loadSettings())) {
 }
 
 const report = (e: unknown) => status(e instanceof Error ? e.message : String(e));
-$("go").onclick = () => summarize().catch(report);
+const go = $<HTMLButtonElement>("go");
+go.onclick = async () => {
+  go.disabled = true; // one request at a time
+  await summarize().catch(report);
+  go.disabled = false;
+};
 $("copy").onclick = () => navigator.clipboard.writeText(out.value).then(() => status("Copied."), report);
 $("obsidian").onclick = () => openInObsidian().catch(report);
 form.onsubmit = (e) => {
