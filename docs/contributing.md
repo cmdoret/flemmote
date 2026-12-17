@@ -7,7 +7,7 @@ Set up [Nix](https://nixos.org/download) and [direnv](https://direnv.net) for yo
 ```sh
 git clone https://github.com/cmdoret/tldw-nugget && cd tldw-nugget
 direnv allow   # or: nix develop
-just setup     # git hooks
+just setup     # git hooks, agent skills
 ```
 
 The Nix dev shell has the whole toolchain: Rust with the wasm32 target, `wasm-bindgen-cli`, Node and just.

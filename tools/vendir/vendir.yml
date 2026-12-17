@@ -1,0 +1,17 @@
+# Agent guidelines and skills, synced into .agents/ by `just agents`, from the repo root.
+apiVersion: vendir.k14s.io/v1alpha1
+kind: Config
+directories:
+  # Skills: SDSC (just, nix, ...) and Rust.
+  - path: .agents/skills
+    contents:
+      - path: sdsc-ordes
+        git:
+          url: https://github.com/sdsc-ordes/agents
+          ref: main
+        newRootPath: skills/
+      - path: rust
+        git:
+          url: https://github.com/morganlinton/BeautifulRust
+          ref: main
+        newRootPath: skills/

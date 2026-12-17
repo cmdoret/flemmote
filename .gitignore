@@ -4,3 +4,8 @@ node_modules/
 
 # direnv
 .direnv/
+
+# Synced and linked by `just agents::sync` from tools/vendir/vendir.yml
+.agents/
+.claude/
+CLAUDE.md

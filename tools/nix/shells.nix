@@ -16,6 +16,7 @@ let
   ];
   devTools = with pkgs; [
     prek
+    vendir
   ];
 in
 {

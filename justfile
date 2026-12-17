@@ -11,15 +11,18 @@ mod ts 'tools/just/ts.just'
 # Manage nix outputs
 [group("modules")]
 mod nix 'tools/just/nix.just'
+# Manage agent guidelines and skills
+[group("modules")]
+mod agents 'tools/just/agents.just'
 
 # List the recipes
 [private]
 default:
   @just --list --unsorted
 
-# Install git hooks
+# Install git hooks and sync the agent skills
 [group("tooling")]
-setup:
+setup: && agents::sync
   @"{{nu_log}}" info "Setting up git hooks..."
   prek install
 

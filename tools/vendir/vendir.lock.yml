@@ -1,0 +1,15 @@
+apiVersion: vendir.k14s.io/v1alpha1
+directories:
+- contents:
+  - git:
+      commitTitle: 'chore: leaner AGENTS.md'
+      sha: b8b6d6570d15bce32c967e312a7be3cedeb1fcf3
+    path: sdsc-ordes
+  - git:
+      commitTitle: Describe all four MCP tools in plugin.json and PRIVACY.md (#19)...
+      sha: 355776404b0a115df476401f86e3cbe2bc9cd15d
+      tags:
+      - v1.6.0-8-g3557764
+    path: rust
+  path: .agents/skills
+kind: LockConfig
