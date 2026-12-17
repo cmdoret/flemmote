@@ -5,6 +5,7 @@ root_dir := justfile_directory()
 ext_dir := root_dir / "components/extension"
 out_dir := root_dir / ".output/extension"
 nu_log := root_dir / "tools/nu/log.nu"
+biome_config := root_dir / "tools/configs/biome.json"
 
 # List the recipes
 [private]
@@ -14,7 +15,7 @@ default:
 # Lint the code
 lint *args:
   @"{{nu_log}}" info "Linting typescript code..."
-  biome lint --error-on-warnings "$@" "{{ext_dir}}/src"
+  biome lint --config-path "{{biome_config}}" --error-on-warnings "$@" "{{ext_dir}}/src"
 
 # Build the extension into .output/extension. tsc checks it against the bindings: rust::build first.
 build: npm-ci

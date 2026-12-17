@@ -2,9 +2,10 @@
 
 [formatter.biome]
 command = "biome"
-options = ["format", "--write"]
+options = ["format", "--write", "--config-path", "tools/configs/biome.json"]
 includes = ["*.ts", "*.js", "*.json"]
-excludes = ["*/package-lock.json"]
+# biome refuses to format its own config as a project file.
+excludes = ["*/package-lock.json", "tools/configs/biome.json"]
 
 [formatter.nixfmt]
 command = "nixfmt"
