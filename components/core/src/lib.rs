@@ -67,10 +67,12 @@ impl Video {
         Ok(Self { meta, transcript })
     }
 
-    /// The chat-completions request body asking `model` for a note.
+    /// The chat-completions request body asking `model` for a note, with `reasoning_effort` if given:
+    /// `"none"` turns thinking off.
     #[must_use]
-    pub fn request(&self, model: &str) -> String {
-        llm::request(&self.meta, &self.transcript, model)
+    #[expect(clippy::needless_pass_by_value, reason = "wasm-bindgen takes no Option<&str>")]
+    pub fn request(&self, model: &str, reasoning_effort: Option<String>) -> String {
+        llm::request(&self.meta, &self.transcript, model, reasoning_effort.as_deref())
     }
 
     /// Renders a chat-completions `response` body as a note in `format` (`"markdown"` or `"logseq"`).
@@ -105,7 +107,8 @@ mod tests {
             ]
         }"#;
         let video = Video::new(page).unwrap();
-        assert!(video.request("m").contains(r"[t=0] hello\n[t=30] world\n"));
+        assert!(video.request("m", None).contains(r"[t=0] hello\n[t=30] world\n"));
+        assert!(video.request("m", Some("none".into())).contains(r#""reasoning_effort":"none""#));
 
         let content = r#"{"summary": "S", "points": [{"t": 31, "text": "P"}], "tags": []}"#;
         let response = serde_json::json!({"choices": [{"message": {"content": content}}]}).to_string();

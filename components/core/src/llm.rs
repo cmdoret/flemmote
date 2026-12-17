@@ -41,7 +41,8 @@ pub(crate) struct Point {
 }
 
 /// Chat-completions request body, with a JSON schema constraining the reply to a [`Reply`].
-pub(crate) fn request(meta: &Meta, transcript: &Transcript, model: &str) -> String {
+/// Without `reasoning_effort`, the model thinks as much as it defaults to.
+pub(crate) fn request(meta: &Meta, transcript: &Transcript, model: &str, reasoning_effort: Option<&str>) -> String {
     let description: String = meta.description.chars().take(DESCRIPTION_CHARS).collect();
     let schema = json!({
         "type": "object",
@@ -58,7 +59,7 @@ pub(crate) fn request(meta: &Meta, transcript: &Transcript, model: &str) -> Stri
             }}
         }
     });
-    json!({
+    let mut body = json!({
         "model": model,
         "temperature": 0,
         "messages": [
@@ -69,8 +70,11 @@ pub(crate) fn request(meta: &Meta, transcript: &Transcript, model: &str) -> Stri
             )}
         ],
         "response_format": {"type": "json_schema", "json_schema": {"name": "notes", "strict": true, "schema": schema}}
-    })
-    .to_string()
+    });
+    if let Some(effort) = reasoning_effort {
+        body["reasoning_effort"] = effort.into();
+    }
+    body.to_string()
 }
 
 /// Extracts the [`Reply`] from a chat-completions response body.
@@ -107,8 +111,9 @@ mod tests {
             published: String::new(),
             description: "d".repeat(DESCRIPTION_CHARS + 1),
         };
-        let body: Value = serde_json::from_str(&request(&meta, &Transcript::from_cues(vec![]), "m")).unwrap();
+        let body: Value = serde_json::from_str(&request(&meta, &Transcript::from_cues(vec![]), "m", None)).unwrap();
         assert_eq!(body["model"], "m");
+        assert!(body.get("reasoning_effort").is_none());
         let user = body["messages"][1]["content"].as_str().unwrap();
         assert!(user.contains(&format!("Description: {}\n", "d".repeat(DESCRIPTION_CHARS))), "{user}");
     }

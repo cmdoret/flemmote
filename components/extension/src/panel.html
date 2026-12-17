@@ -24,6 +24,12 @@
     <form id="settings">
       <label>LLM base URL (OpenAI-compatible) <input name="baseURL" type="url" required></label>
       <label>Model <input name="model" required placeholder="a name from `ollama list` or your provider"></label>
+      <label>Thinking
+        <select name="reasoning">
+          <option value="">Model default</option>
+          <option value="none">Off (faster)</option>
+        </select>
+      </label>
       <label>API key (empty for Ollama) <input name="apiKey" type="password" autocomplete="off"></label>
       <label>Format
         <select name="format">

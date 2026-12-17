@@ -3,6 +3,8 @@ import init, { Video } from "./pkg/tldw_nugget.js";
 interface Settings {
   baseURL: string;
   model: string;
+  /** A chat-completions `reasoning_effort`, or empty for the model's default. */
+  reasoning: string;
   apiKey: string;
   format: "markdown" | "logseq";
   vault: string;
@@ -10,6 +12,7 @@ interface Settings {
 const DEFAULTS: Settings = {
   baseURL: "http://localhost:11434/v1",
   model: "",
+  reasoning: "",
   apiKey: "",
   format: "markdown",
   vault: "",
@@ -130,7 +133,7 @@ async function summarize() {
   if (!result || "error" in result) throw new Error(result?.error ?? "Could not read the page.");
   const video = new Video(JSON.stringify(result));
 
-  const body = video.request(settings.model);
+  const body = video.request(settings.model, settings.reasoning || undefined);
   status(`Asking ${settings.model} (~${Math.round(body.length / 4)} tokens)…`);
   const res = await fetch(`${settings.baseURL.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
