@@ -32,7 +32,7 @@ test: rust::test
 
 # Lint repo
 [group("tooling")]
-lint: rust::lint nix::lint
+lint: rust::lint ts::lint nix::lint
 
 # Build the extension into .output/extension, to load unpacked
 [group("tooling")]

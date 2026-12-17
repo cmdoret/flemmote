@@ -11,6 +11,11 @@ nu_log := root_dir / "tools/nu/log.nu"
 default:
   @just -f "{{source_file()}}" --list --unsorted
 
+# Lint the code
+lint *args:
+  @"{{nu_log}}" info "Linting typescript code..."
+  biome lint --error-on-warnings "$@" "{{ext_dir}}/src"
+
 # Build the extension into .output/extension. tsc checks it against the bindings: rust::build first.
 build: npm-ci
   @"{{nu_log}}" info "Building panel..."

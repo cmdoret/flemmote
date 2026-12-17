@@ -1,5 +1,11 @@
 # Plain treefmt config: `just format`. The Nix dev shells ship the formatters.
 
+[formatter.biome]
+command = "biome"
+options = ["format", "--write"]
+includes = ["*.ts", "*.js", "*.json"]
+excludes = ["*/package-lock.json"]
+
 [formatter.nixfmt]
 command = "nixfmt"
 includes = ["*.nix"]

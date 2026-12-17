@@ -2,6 +2,7 @@
 { pkgs }:
 let
   baseTools = with pkgs; [
+    biome # formats and lints the TypeScript
     cargo
     clippy
     just

@@ -7,8 +7,13 @@ repos:
         entry: just check-format
         language: system
         pass_filenames: true
-      - id: lint # Only Rust, flake lint is slow -> CI only
-        name: Lint code.
+      - id: lint-rs # lint by language: flake lint is slow -> CI only
+        name: Lint Rust.
         entry: just rust::lint
+        language: system
+        pass_filenames: false
+      - id: lint-ts
+        name: Lint TypeScript.
+        entry: just ts::lint
         language: system
         pass_filenames: false
