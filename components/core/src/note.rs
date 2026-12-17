@@ -106,9 +106,9 @@ mod tests {
             published: "2024-01-02".into(),
             description: String::new(),
         };
-        let cues =
-            r#"[{"start":0,"text":"a"},{"start":25,"text":"d"},{"start":83.2,"text":"e"},{"start":3725,"text":"f"}]"#;
-        let transcript = Transcript::from_cues(serde_json::from_str(cues).unwrap());
+        let events = r#"[{"tStartMs": 0, "segs": [{"utf8": "a"}]}, {"tStartMs": 25000, "segs": [{"utf8": "d"}]},
+            {"tStartMs": 83200, "segs": [{"utf8": "e"}]}, {"tStartMs": 3725000, "segs": [{"utf8": "f"}]}]"#;
+        let transcript = Transcript::from_cues(serde_json::from_str(events).unwrap());
         let reply: Reply = serde_json::from_str(
             r#"{"summary": " S \n two", "tags": ["x", "y"], "points": [
                 {"t": 3730, "text": "hour"}, {"t": 90, "text": "late"}, {"t": 30.0, "text": "mid\nline"},

@@ -18,6 +18,8 @@ use crate::transcript::{Cue, Transcript};
 /// Why a note could not be produced.
 #[derive(Debug, thiserror::Error)]
 enum Error {
+    #[error("the captions hold no text")]
+    NoCaptions,
     #[error("unknown note format {0:?}")]
     Format(String),
     #[error("unexpected LLM response: {0}")]
@@ -45,20 +47,24 @@ pub struct Video {
 
 #[wasm_bindgen]
 impl Video {
-    /// Reads `{meta, cues}` as returned by the extension's caption grabber.
+    /// Reads `{meta, events}`, the metadata and json3 caption events returned by the extension's caption grabber.
     ///
     /// # Errors
     ///
-    /// Throws if `page_json` does not have that shape.
+    /// Throws if `page_json` does not have that shape, or its captions hold no text.
     #[wasm_bindgen(constructor)]
     pub fn new(page_json: &str) -> Result<Video, JsError> {
         #[derive(Deserialize)]
         struct Page {
             meta: Meta,
-            cues: Vec<Cue>,
+            events: Vec<Cue>,
         }
-        let Page { meta, cues } = serde_json::from_str(page_json)?;
-        Ok(Self { meta, transcript: Transcript::from_cues(cues) })
+        let Page { meta, events } = serde_json::from_str(page_json)?;
+        let transcript = Transcript::from_cues(events);
+        if transcript.is_empty() {
+            return Err(Error::NoCaptions.into());
+        }
+        Ok(Self { meta, transcript })
     }
 
     /// The chat-completions request body asking `model` for a note.
@@ -92,7 +98,11 @@ mod tests {
     fn summarizes_page_end_to_end() {
         let page = r#"{
             "meta": {"id": "ID", "title": "T", "channel": "C", "published": "2024-01-02", "description": ""},
-            "cues": [{"start": 0, "text": "hello"}, {"start": 30.5, "text": "world"}]
+            "events": [
+                {"tStartMs": 0, "segs": [{"utf8": "hel"}, {"utf8": "lo"}]},
+                {"tStartMs": 1000},
+                {"tStartMs": 30500, "segs": [{"utf8": "world"}]}
+            ]
         }"#;
         let video = Video::new(page).unwrap();
         assert!(video.request("m").contains(r"[t=0] hello\n[t=30] world\n"));

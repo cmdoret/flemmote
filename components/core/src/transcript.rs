@@ -11,9 +11,31 @@ const WINDOW_SECS: f64 = 20.0;
 
 /// A raw caption cue: a json3 caption event, or ASR output in v2.
 #[derive(Debug, Deserialize)]
+#[serde(from = "Event")]
 pub(crate) struct Cue {
     start: f64,
     text: String,
+}
+
+/// A json3 caption event. Events without text segments only position the captions.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Event {
+    t_start_ms: f64,
+    #[serde(default)]
+    segs: Vec<Seg>,
+}
+
+#[derive(Deserialize)]
+struct Seg {
+    #[serde(default)]
+    utf8: String,
+}
+
+impl From<Event> for Cue {
+    fn from(event: Event) -> Self {
+        Self { start: event.t_start_ms / 1000.0, text: event.segs.into_iter().map(|seg| seg.utf8).collect() }
+    }
 }
 
 /// Captions merged into [`WINDOW_SECS`] segments, sorted by start.
@@ -52,6 +74,10 @@ impl Transcript {
             }
         }
         Self(segments)
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        self.0.is_empty()
     }
 
     /// The start of the segment containing `t` seconds, or `None` if `t` is outside the video.
