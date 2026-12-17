@@ -2,7 +2,7 @@
 use std/log
 
 export-env {
-    $env.NU_LOG_FORMAT = ($env.NU_LOG_FORMAT? | default "🔑%ANSI_START%%LEVEL%%ANSI_STOP% | %MSG%")
+    $env.NU_LOG_FORMAT = ($env.NU_LOG_FORMAT? | default "📼%ANSI_START%%LEVEL%%ANSI_STOP% | %MSG%")
 }
 
 export def "log error" [message: string] {
