@@ -31,6 +31,15 @@ The git hooks format and lint on commit. CI runs the same recipes in the `ci` de
 
 `tsc` type-checks the panel against the WASM bindings, so `just build` type-checks the TypeScript, not `just lint`.
 
+## Release
+
+```sh
+just release::bump minor   # or patch, major, x.y.z: commits the CLI's version, tags it
+git push --follow-tags
+```
+
+Then publish a GitHub release of the tag. CI builds `flem` on each machine and uploads it.
+
 ## Code
 
 See [architecture](architecture.md).
