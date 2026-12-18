@@ -7,6 +7,8 @@ How it works:
 2. Any OpenAI-compatible LLM (local or cloud) picks out the key points.
 3. The extension renders them with clickable timestamps.
 
+Or, with no browser and no LLM server, the `tldw-nugget` command does all three with a local model.
+
 - **Obsidian / markdown:** `- [01:23](https://youtu.be/ID?t=83) point`. These links work in any markdown app. Plugins such as Timecodes or Media Extended play them inside Obsidian.
 - **Logseq:** `{{video url}}` with child blocks `{{youtube-timestamp 83}} point`, which seek the embedded video.
 
@@ -21,6 +23,16 @@ nix develop --command just build
 
 Load it: open `chrome://extensions`, turn on Developer mode, click *Load unpacked*, and select `.output/extension/`.
 Click the toolbar icon to open the side panel, then fill in *Settings*.
+
+## Command line
+
+`tldw-nugget` fetches the captions itself and runs Gemma 4 E2B on your machine: a 4 GB download on first use.
+
+```sh
+nix develop --command just rust::run https://youtu.be/dQw4w9WgXcQ > note.md
+```
+
+Add `--format logseq` for Logseq.
 
 ## LLM backends
 

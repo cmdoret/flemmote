@@ -1,7 +1,7 @@
 //! tldw-nugget core: caption cues -> LLM request -> timestamped PKMS note (Obsidian markdown or Logseq).
 //!
-//! Pure logic compiled to WASM for the browser extension, which does the I/O.
-//! [`Video`] is the whole JavaScript API.
+//! Pure logic, compiled to WASM for the browser extension and linked natively into the CLI; both do the I/O.
+//! [`Video`] is the whole API.
 
 #![forbid(unsafe_code)]
 
@@ -12,12 +12,15 @@ mod transcript;
 use serde::Deserialize;
 use wasm_bindgen::prelude::*;
 
+pub use crate::llm::Prompt;
 use crate::note::Format;
 use crate::transcript::{Cue, Transcript};
 
 /// Why a note could not be produced.
 #[derive(Debug, thiserror::Error)]
-enum Error {
+pub enum Error {
+    #[error("unexpected page data: {0}")]
+    Page(serde_json::Error),
     #[error("the captions hold no text")]
     NoCaptions,
     #[error("unknown note format {0:?}")]
@@ -45,26 +48,55 @@ pub struct Video {
     transcript: Transcript,
 }
 
-#[wasm_bindgen]
 impl Video {
-    /// Reads `{meta, events}`, the metadata and json3 caption events returned by the extension's caption grabber.
+    /// Reads `{meta, events}`: the video metadata and its json3 caption events.
     ///
     /// # Errors
     ///
-    /// Throws if `page_json` does not have that shape, or its captions hold no text.
-    #[wasm_bindgen(constructor)]
-    pub fn new(page_json: &str) -> Result<Video, JsError> {
+    /// If `page_json` does not have that shape, or its captions hold no text.
+    pub fn parse(page_json: &str) -> Result<Self, Error> {
         #[derive(Deserialize)]
         struct Page {
             meta: Meta,
             events: Vec<Cue>,
         }
-        let Page { meta, events } = serde_json::from_str(page_json)?;
+        let Page { meta, events } = serde_json::from_str(page_json).map_err(Error::Page)?;
         let transcript = Transcript::from_cues(events);
         if transcript.is_empty() {
-            return Err(Error::NoCaptions.into());
+            return Err(Error::NoCaptions);
         }
         Ok(Self { meta, transcript })
+    }
+
+    /// The chat asking a model for a note on this video.
+    #[must_use]
+    pub fn prompt(&self) -> Prompt {
+        llm::prompt(&self.meta, &self.transcript)
+    }
+
+    /// Renders the model's reply, its message `content`, as a note in `format` (`"markdown"` or `"logseq"`).
+    ///
+    /// # Errors
+    ///
+    /// On an unknown format, or a reply that holds no valid note.
+    pub fn note(&self, content: &str, format: &str) -> Result<String, Error> {
+        let format: Format = format.parse()?;
+        let reply = llm::parse_reply(content)?;
+        Ok(note::render(&self.meta, &self.transcript, &reply, format))
+    }
+}
+
+/// The JavaScript API: errors become thrown `Error`s.
+#[wasm_bindgen]
+impl Video {
+    /// [`Video::parse`], as `new Video(pageJson)`.
+    ///
+    /// # Errors
+    ///
+    /// Throws if [`Video::parse`] fails.
+    #[wasm_bindgen(constructor)]
+    pub fn new(page_json: &str) -> Result<Video, JsError> {
+        Ok(Self::parse(page_json)?)
     }
 
     /// The chat-completions request body asking `model` for a note, with `reasoning_effort` if given:
@@ -72,18 +104,16 @@ impl Video {
     #[must_use]
     #[expect(clippy::needless_pass_by_value, reason = "wasm-bindgen takes no Option<&str>")]
     pub fn request(&self, model: &str, reasoning_effort: Option<String>) -> String {
-        llm::request(&self.meta, &self.transcript, model, reasoning_effort.as_deref())
+        llm::request(&self.prompt(), model, reasoning_effort.as_deref())
     }
 
-    /// Renders a chat-completions `response` body as a note in `format` (`"markdown"` or `"logseq"`).
+    /// [`Video::note`] from a chat-completions `response` body.
     ///
     /// # Errors
     ///
-    /// Throws on an unknown format, or a response that holds no valid note.
+    /// Throws on a response without a message, or if [`Video::note`] fails.
     pub fn render(&self, response: &str, format: &str) -> Result<String, JsError> {
-        let format: Format = format.parse()?;
-        let reply = llm::parse_reply(response)?;
-        Ok(note::render(&self.meta, &self.transcript, &reply, format))
+        Ok(self.note(&llm::content(response)?, format)?)
     }
 }
 
@@ -114,5 +144,12 @@ mod tests {
         let response = serde_json::json!({"choices": [{"message": {"content": content}}]}).to_string();
         let note = video.render(&response, "markdown").unwrap();
         assert!(note.ends_with("> S\n\n- [00:30](https://youtu.be/ID?t=30) P\n"), "{note}");
+    }
+
+    #[test]
+    fn rejects_captions_without_text() {
+        let page = r#"{"meta": {"id": "", "title": "", "channel": "", "published": "", "description": ""},
+            "events": [{"tStartMs": 0, "segs": [{"utf8": "\n"}]}]}"#;
+        assert!(matches!(Video::parse(page), Err(Error::NoCaptions)));
     }
 }

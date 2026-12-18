@@ -2,12 +2,12 @@
 
 ## Project
 
-tldw-nugget turns the captions of the YouTube video in the browser into a short note
-with timestamps, through any OpenAI-compatible LLM. Read `docs/architecture.md` before
-changing the pipeline.
+tldw-nugget turns the captions of a YouTube video into a short note with timestamps: in
+the browser through any OpenAI-compatible LLM, or on the command line with a local model.
+Read `docs/architecture.md` before changing the pipeline.
 
-- Logic goes in Rust (tested), I/O in TypeScript: the panel only grabs captions, calls
-  the LLM and shows the note.
+- Logic goes in the Rust core (tested); the extension and the CLI only do I/O: fetch
+  captions, run or call the LLM, show the note.
 - Timestamps come from the transcript, never from the model alone: they are snapped to
   caption segments.
 
@@ -15,13 +15,15 @@ changing the pipeline.
 
 Code lives in `components/<name>/`, instead of `src/`:
 
-- `components/core/`: the Rust crate, compiled to WASM. `Video` in `src/lib.rs` is its
-  whole JavaScript API.
+- `components/core/`: the Rust crate, compiled to WASM for the extension and linked into
+  the CLI. `Video` in `src/lib.rs` is its whole API.
+- `components/cli/`: the `tldw-nugget` binary. `src/youtube.rs` fetches the captions,
+  `src/model.rs` runs the model with mistral.rs.
 - `components/extension/`: the Chrome MV3 extension. `src/panel.ts` is the side panel,
   `src/manifest.json` its permissions.
 
-`just build` writes the loadable extension to `.output/extension/`. Nix dev shells are in
-`flake.nix` and `tools/nix/`.
+`just build` writes the loadable extension to `.output/extension/`; `just rust::run <url>`
+runs the CLI. Nix dev shells are in `flake.nix` and `tools/nix/`.
 
 ## Validation
 

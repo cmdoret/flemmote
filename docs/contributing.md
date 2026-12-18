@@ -23,6 +23,7 @@ We use just as a task runner:
 | `just lint` | clippy, biome, `nix flake check` |
 | `just format` | rustfmt, biome, nixfmt |
 | `just build` | the extension, into `.output/extension/` |
+| `just rust::run <url>` | the CLI |
 | `just update` | Cargo, npm and flake locks |
 | `just` | show every recipe |
 

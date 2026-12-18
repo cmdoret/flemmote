@@ -40,9 +40,16 @@ pub(crate) struct Point {
     pub(crate) text: String,
 }
 
-/// Chat-completions request body, with a JSON schema constraining the reply to a [`Reply`].
-/// Without `reasoning_effort`, the model thinks as much as it defaults to.
-pub(crate) fn request(meta: &Meta, transcript: &Transcript, model: &str, reasoning_effort: Option<&str>) -> String {
+/// The chat asking a model for a note.
+#[derive(Debug)]
+pub struct Prompt {
+    pub system: &'static str,
+    pub user: String,
+    /// The JSON schema the reply must follow.
+    pub schema: Value,
+}
+
+pub(crate) fn prompt(meta: &Meta, transcript: &Transcript) -> Prompt {
     let description: String = meta.description.chars().take(DESCRIPTION_CHARS).collect();
     let schema = json!({
         "type": "object",
@@ -59,17 +66,24 @@ pub(crate) fn request(meta: &Meta, transcript: &Transcript, model: &str, reasoni
             }}
         }
     });
+    let user = format!(
+        "Title: {}\nChannel: {}\nDescription: {description}\n\nTranscript:\n{transcript}",
+        meta.title, meta.channel
+    );
+    Prompt { system: SYSTEM_PROMPT, user, schema }
+}
+
+/// Chat-completions request body for `prompt`, with its schema as the response format.
+/// Without `reasoning_effort`, the model thinks as much as it defaults to.
+pub(crate) fn request(prompt: &Prompt, model: &str, reasoning_effort: Option<&str>) -> String {
     let mut body = json!({
         "model": model,
         "temperature": 0,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": format!(
-                "Title: {}\nChannel: {}\nDescription: {description}\n\nTranscript:\n{transcript}",
-                meta.title, meta.channel
-            )}
+            {"role": "system", "content": prompt.system},
+            {"role": "user", "content": prompt.user}
         ],
-        "response_format": {"type": "json_schema", "json_schema": {"name": "notes", "strict": true, "schema": schema}}
+        "response_format": {"type": "json_schema", "json_schema": {"name": "notes", "strict": true, "schema": prompt.schema}}
     });
     if let Some(effort) = reasoning_effort {
         body["reasoning_effort"] = effort.into();
@@ -77,15 +91,19 @@ pub(crate) fn request(meta: &Meta, transcript: &Transcript, model: &str, reasoni
     body.to_string()
 }
 
-/// Extracts the [`Reply`] from a chat-completions response body.
-pub(crate) fn parse_reply(response: &str) -> Result<Reply, Error> {
+/// The message content of a chat-completions response body.
+pub(crate) fn content(response: &str) -> Result<String, Error> {
     let envelope: Option<Value> = serde_json::from_str(response).ok();
-    let content = envelope
+    envelope
         .as_ref()
         .and_then(|v| v.pointer("/choices/0/message/content"))
         .and_then(Value::as_str)
-        .ok_or_else(|| Error::Response(response.to_owned()))?;
+        .map(str::to_owned)
+        .ok_or_else(|| Error::Response(response.to_owned()))
+}
 
+/// Reads the [`Reply`] from the model's message `content`.
+pub(crate) fn parse_reply(content: &str) -> Result<Reply, Error> {
     // Some models wrap the JSON in ``` fences or prose: keep the outermost object.
     let json = match (content.find('{'), content.rfind('}')) {
         (Some(open), Some(close)) if open < close => &content[open..=close],
@@ -98,10 +116,6 @@ pub(crate) fn parse_reply(response: &str) -> Result<Reply, Error> {
 mod tests {
     use super::*;
 
-    fn response(content: &str) -> String {
-        json!({"choices": [{"message": {"content": content}}]}).to_string()
-    }
-
     #[test]
     fn request_carries_transcript_and_truncated_description() {
         let meta = Meta {
@@ -111,7 +125,8 @@ mod tests {
             published: String::new(),
             description: "d".repeat(DESCRIPTION_CHARS + 1),
         };
-        let body: Value = serde_json::from_str(&request(&meta, &Transcript::from_cues(vec![]), "m", None)).unwrap();
+        let body: Value =
+            serde_json::from_str(&request(&prompt(&meta, &Transcript::from_cues(vec![])), "m", None)).unwrap();
         assert_eq!(body["model"], "m");
         assert!(body.get("reasoning_effort").is_none());
         let user = body["messages"][1]["content"].as_str().unwrap();
@@ -120,18 +135,16 @@ mod tests {
 
     #[test]
     fn parses_fenced_reply_with_float_timestamps() {
-        let reply =
-            parse_reply(&response("```json\n{\"summary\":\"S\",\"points\":[{\"t\":83.0,\"text\":\"p\"}]}\n```"))
-                .unwrap();
+        let reply = parse_reply("```json\n{\"summary\":\"S\",\"points\":[{\"t\":83.0,\"text\":\"p\"}]}\n```").unwrap();
         assert_eq!((reply.summary.as_str(), reply.points[0].t, reply.tags.len()), ("S", 83.0, 0));
     }
 
     #[test]
     fn rejects_bad_replies_without_panicking() {
-        assert!(matches!(parse_reply(r#"{"error": {"message": "quota"}}"#), Err(Error::Response(_))));
-        assert!(matches!(parse_reply("<html>"), Err(Error::Response(_))));
+        assert!(matches!(content(r#"{"error": {"message": "quota"}}"#), Err(Error::Response(_))));
+        assert!(matches!(content("<html>"), Err(Error::Response(_))));
         for content in ["} sorry, no JSON {", "no JSON", r#"{"summary": "S"}"#] {
-            assert!(matches!(parse_reply(&response(content)), Err(Error::Note { .. })), "{content}");
+            assert!(matches!(parse_reply(content), Err(Error::Note { .. })), "{content}");
         }
     }
 }
