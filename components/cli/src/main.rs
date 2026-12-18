@@ -19,6 +19,12 @@ struct Args {
     /// The note's format: markdown or logseq.
     #[arg(long, default_value = "markdown")]
     format: Format,
+    /// The model: a GGUF file in a Hugging Face repo or a local directory, as <repo>/<file>.
+    #[arg(long, default_value = model::DEFAULT_MODEL)]
+    model: String,
+    /// The model's image and audio encoder, a file next to it. The default model needs one.
+    #[arg(long)]
+    projector: Option<String>,
 }
 
 #[tokio::main]
@@ -37,7 +43,7 @@ async fn main() -> Result<()> {
 
     let id = youtube::video_id(&args.video).context("not a YouTube video URL or ID")?;
     let video = Video::parse(&youtube::page(&id).await?)?;
-    let content = model::complete(video.prompt()).await?;
+    let content = model::complete(video.prompt(), &args.model, args.projector.as_deref()).await?;
     print!("{}", video.note(&content, args.format)?);
     Ok(())
 }

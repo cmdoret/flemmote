@@ -3,22 +3,41 @@
 use std::io::{IsTerminal, stderr};
 use std::time::Instant;
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use mistralrs::{Constraint, GgufModelBuilder, RequestBuilder, Response, TextMessageRole};
 use tldw_nugget::Prompt;
 use tracing::info;
 
 /// Downloaded from Hugging Face on first use, then cached.
-const MODEL_REPO: &str = "unsloth/gemma-4-E2B-it-GGUF";
-const MODEL_FILE: &str = "gemma-4-E2B-it-Q4_K_M.gguf";
+pub(crate) const DEFAULT_MODEL: &str = "unsloth/gemma-4-E2B-it-GGUF/gemma-4-E2B-it-Q4_K_M.gguf";
 /// mistral.rs loads Gemma 4 only with its image and audio encoder, even for text.
-const PROJECTOR_FILE: &str = "mmproj-F16.gguf";
+const DEFAULT_PROJECTOR: &str = "mmproj-F16.gguf";
+/// A note takes 400 to 600 tokens: a model stuck repeating itself stops here.
+const MAX_TOKENS_OUT: usize = 2048;
 
-/// The model's reply to `prompt`: its message content.
-pub(crate) async fn complete(prompt: Prompt) -> Result<String> {
-    info!("Loading model: {MODEL_REPO}/{MODEL_FILE}");
-    let builder =
-        GgufModelBuilder::new(MODEL_REPO, vec![MODEL_FILE]).with_mmproj_files(vec![PROJECTOR_FILE]);
+/// The repo or directory, the GGUF file, and the projector of `model`, given as `<repo>/<file>`.
+fn locate<'a>(
+    model: &'a str,
+    projector: Option<&'a str>,
+) -> Option<(&'a str, &'a str, Option<&'a str>)> {
+    let (repo, file) = model.rsplit_once('/')?;
+    let projector = projector.or((model == DEFAULT_MODEL).then_some(DEFAULT_PROJECTOR));
+    Some((repo, file, projector))
+}
+
+/// The reply of `model` (`<repo>/<file>`, with its `projector` file if any) to `prompt`.
+pub(crate) async fn complete(
+    prompt: Prompt,
+    model: &str,
+    projector: Option<&str>,
+) -> Result<String> {
+    let (repo, file, projector) =
+        locate(model, projector).context("the model must be given as <repo>/<file>")?;
+    info!("Loading model: {model}");
+    let mut builder = GgufModelBuilder::new(repo, vec![file]);
+    if let Some(projector) = projector {
+        builder = builder.with_mmproj_files(vec![projector]);
+    }
     let model = Box::pin(builder.build()).await?;
 
     // About 4 characters per token, as the extension estimates.
@@ -26,6 +45,7 @@ pub(crate) async fn complete(prompt: Prompt) -> Result<String> {
     let request = RequestBuilder::new()
         .set_constraint(Constraint::JsonSchema(prompt.schema))
         .set_sampler_temperature(0.0)
+        .set_sampler_max_len(MAX_TOKENS_OUT)
         .enable_thinking(false)
         .add_message(TextMessageRole::System, prompt.system)
         .add_message(TextMessageRole::User, prompt.user);
@@ -33,7 +53,7 @@ pub(crate) async fn complete(prompt: Prompt) -> Result<String> {
     let mut stream = model.stream_chat_request(request).await?;
 
     let live = stderr().is_terminal();
-    let (mut content, mut chunks, mut usage) = (String::new(), 0, None);
+    let (mut content, mut chunks, mut usage, mut finish) = (String::new(), 0, None, None);
     while let Some(response) = stream.next().await {
         match response {
             Response::Chunk(chunk) => {
@@ -41,7 +61,10 @@ pub(crate) async fn complete(prompt: Prompt) -> Result<String> {
                 if live {
                     eprint!("\r  tokens out: {chunks}");
                 }
-                content.extend(chunk.choices.into_iter().filter_map(|c| c.delta.content));
+                for choice in chunk.choices {
+                    content.extend(choice.delta.content);
+                    finish = choice.finish_reason.or(finish);
+                }
                 usage = chunk.usage.or(usage);
             }
             Response::ModelError(message, _) => bail!("the model failed: {message}"),
@@ -62,5 +85,35 @@ pub(crate) async fn complete(prompt: Prompt) -> Result<String> {
             start.elapsed()
         );
     }
+    if finish.as_deref() == Some("length") {
+        bail!("the model wrote {MAX_TOKENS_OUT} tokens without finishing the note");
+    }
     Ok(content)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_model_alone_gets_its_projector() {
+        let (repo, file, projector) = locate(DEFAULT_MODEL, None).unwrap();
+        assert_eq!(
+            (repo, file, projector),
+            (
+                "unsloth/gemma-4-E2B-it-GGUF",
+                "gemma-4-E2B-it-Q4_K_M.gguf",
+                Some(DEFAULT_PROJECTOR)
+            )
+        );
+        assert_eq!(
+            locate("org/repo/m.gguf", None),
+            Some(("org/repo", "m.gguf", None))
+        );
+        assert_eq!(
+            locate("org/repo/m.gguf", Some("p.gguf")).unwrap().2,
+            Some("p.gguf")
+        );
+        assert_eq!(locate("m.gguf", None), None);
+    }
 }

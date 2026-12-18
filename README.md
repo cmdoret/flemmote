@@ -50,6 +50,8 @@ With a thinking model, disable thinking in *Settings* to speed up the summarizat
 nix develop --command just rust::run https://youtu.be/aircAruvnKk > note.md
 ```
 
+`--model <repo>/<file.gguf>` runs another GGUF model, and `--help` lists every option.
+
 > [!WARNING]
 > The first run downloads the model (4 GB).
 > On an 8-core CPU, the first build takes about 15 minutes, and a 20-minute video 2 to 4 minutes.
