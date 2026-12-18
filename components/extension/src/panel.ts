@@ -186,13 +186,15 @@ function showNote({ summary, points }: Note, tabId: number) {
   $("note").hidden = false;
 }
 
-/** Obsidian's `new` URI reads the note from the clipboard, so its length is unlimited. */
+/** The note goes in the URI: Obsidian's `clipboard` option left it empty, as Obsidian can't always read
+ * the clipboard from the background. */
 async function openInObsidian() {
   const { vault } = await loadSettings();
-  await navigator.clipboard.writeText(out.value);
   const name = encodeURIComponent(title.replace(/[\\/:*?"<>|#^[\]]/g, "").trim() || "YouTube note");
   const vaultParam = vault ? `&vault=${encodeURIComponent(vault)}` : "";
-  await chrome.tabs.update({ url: `obsidian://new?name=${name}${vaultParam}&clipboard` });
+  await chrome.tabs.update({
+    url: `obsidian://new?name=${name}${vaultParam}&content=${encodeURIComponent(out.value)}`,
+  });
 }
 
 async function saveSettings() {
