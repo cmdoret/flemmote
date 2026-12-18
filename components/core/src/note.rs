@@ -9,8 +9,9 @@ use crate::llm::Reply;
 use crate::transcript::Transcript;
 use crate::{Error, Meta, one_line};
 
+/// The note's format.
 #[derive(Clone, Copy, Debug)]
-pub(crate) enum Format {
+pub enum Format {
     /// YAML front matter and `youtu.be/ID?t=S` deep links, for Obsidian or any markdown app.
     Markdown,
     /// Logseq properties and `{{youtube-timestamp S}}` blocks, which seek the embedded video.

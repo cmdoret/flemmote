@@ -13,7 +13,7 @@ use serde::Deserialize;
 use wasm_bindgen::prelude::*;
 
 pub use crate::llm::Prompt;
-use crate::note::Format;
+pub use crate::note::Format;
 use crate::transcript::{Cue, Transcript};
 
 /// Why a note could not be produced.
@@ -77,13 +77,12 @@ impl Video {
         llm::prompt(&self.meta, &self.transcript)
     }
 
-    /// Renders the model's reply, its message `content`, as a note in `format` (`"markdown"` or `"logseq"`).
+    /// Renders the model's reply, its message `content`, as a note in `format`.
     ///
     /// # Errors
     ///
-    /// On an unknown format, or a reply that holds no valid note.
-    pub fn note(&self, content: &str, format: &str) -> Result<String, Error> {
-        let format: Format = format.parse()?;
+    /// If the reply holds no valid note.
+    pub fn note(&self, content: &str, format: Format) -> Result<String, Error> {
         let reply = llm::parse_reply(content)?;
         Ok(note::render(&self.meta, &self.transcript, &reply, format))
     }
@@ -113,13 +112,13 @@ impl Video {
         llm::request(&self.prompt(), model, reasoning_effort.as_deref())
     }
 
-    /// [`Video::note`] from a chat-completions `response` body.
+    /// [`Video::note`] from a chat-completions `response` body, in `format` (`"markdown"` or `"logseq"`).
     ///
     /// # Errors
     ///
     /// Throws on a response without a message, or if [`Video::note`] fails.
     pub fn render(&self, response: &str, format: &str) -> Result<String, JsError> {
-        Ok(self.note(&llm::content(response)?, format)?)
+        Ok(self.note(&llm::content(response)?, format.parse()?)?)
     }
 }
 
