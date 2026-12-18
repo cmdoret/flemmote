@@ -27,7 +27,10 @@ build: npm-ci
   (
     ^npx tsc;
     glob 'src/{manifest.json,panel.html,background.js}' 
-    | each { cp $in "{{out_dir}}/" }
+    | each { cp $in "{{out_dir}}/" };
+    mkdir "{{out_dir}}/icons";
+    glob "{{root_dir}}/docs/assets/icons/icon-{16,32,48,128}.png"
+    | each { cp $in "{{out_dir}}/icons/" }
   )
 
   {extension: ("{{out_dir}}" | path relative-to {{root_dir}})} | print

@@ -11,7 +11,7 @@ This document covers the browser extension popup, any in-page UI, the docs site 
 
 | We are | We are not |
 |---|---|
-| Fast and to the point | Wordy, or cute at the cost of clarity |
+| Fast and to the point: copy says what happens or what to do | Wordy, playful, or joking |
 | Calm: soft night colours, slow motion | Loud, flashy, notification-happy |
 
 **Principles**
@@ -139,7 +139,7 @@ Keep summary lines to 60–70 characters. The popup's content width does that at
 ## 5. Space, shape, depth
 
 - **Spacing** (4 px base): `2xs 4` · `xs 8` · `sm 12` · `md 16` · `lg 24` · `xl 32` · `2xl 48`
-- **Radius:** `sm 6` (chips, inputs) · `md 12` (buttons, cards) · `lg 20` (popup panels, sheets) · `full` (toggles, avatar-like icons). The rounded shapes echo the mark's 28/120 tile radius.
+- **Radius:** `sm 6` (chips, inputs) · `md 8` (buttons, cards) · `lg 20` (popup panels, sheets) · `full` (toggles, avatar-like icons). The rounded shapes echo the mark's 28/120 tile radius.
 - **Elevation:** keep it flat. One shadow for floating things (menus, toasts):
   `0 8px 24px rgba(31, 27, 46, 0.18)`. On dark backgrounds, lift with `--fm-surface-2` instead of a shadow.
 - **Popup size:** 380 px wide. Height grows with content, up to 600 px, then the notes list scrolls.
@@ -162,7 +162,7 @@ The brand is sleepy, so motion is **slow and soft**:
 - Default transition `200ms cubic-bezier(0.3, 0, 0.2, 1)`. Panels open at `280ms`.
 - **Loading = snoozing:** while a summary is generated, the mascot's "z"s float up and fade (1.6 s loop) and the triangle breathes (scale 1 → 1.03). Don't use a spinner.
 - Skeleton lines shimmer slowly (2 s) in `--fm-surface-2`.
-- Under `prefers-reduced-motion: reduce`, show the static mark with the text "Snoozing through the video…" and no animation.
+- Under `prefers-reduced-motion: reduce`, show the static mark and the loading text, with no animation.
 
 ---
 
@@ -190,22 +190,22 @@ The signature component. Clicking it seeks the video to that moment.
 
 ### 8.3 Note row
 
-`[chip] Note text` with 8 px between them. The text wraps under itself, not under the chip. Rows have 8 px vertical padding and a divider. Hover shows `--fm-surface`. If the note maps to a chapter, show the chapter name in `caption` above the group.
+`[chip] Note text` with 8 px between them. The text wraps under itself, not under the chip. Rows have 8 px vertical padding and a divider, and no hover state: only the chip is clickable. If the note maps to a chapter, show the chapter name in `caption` above the group.
 
 ### 8.4 Settings
 
-A simple list of rows: label on the left, control on the right. Toggles are 36 × 20, radius full, `sun` when on. Groups: *Output* (PKMS format, timestamp link style, note density: "Bare minimum / Normal / I'm feeling productive"), *Model / API*, *About*.
+A simple list of rows: label on the left, control on the right. Toggles are 36 × 20, radius full, `sun` when on. Groups: *Output* (PKMS format, timestamp link style, note density: "Short / Normal / Detailed"), *Model / API*, *About*.
 
 ### 8.5 States
 
 | State | Visual | Copy |
 |---|---|---|
-| Not a video page | Mark (asleep), centred | "Nothing to watch here. Open a YouTube video and try again." |
+| Not a video page | Mark (asleep), centred | "Open a YouTube video first." |
 | Ready | Primary button | "Summarise this video" |
-| Loading | Snoozing animation + skeleton | "Snoozing through the video so you don't have to…" |
+| Loading | Snoozing animation + skeleton | "Reading captions…", then "Asking <model>…" |
 | Done | Summary + notes | (Toast) "Done. You just saved 38 minutes." |
-| No subtitles | Mark, muted | "No subtitles on this one. Even we can't be that lazy." |
-| Error | `--fm-danger` icon + retry | "Something went wrong. Try again?" with the error detail in a disclosure |
+| No subtitles | Mark, muted | "This video has no captions." |
+| Error | `--fm-danger` icon + retry | "Something went wrong." with the error detail in a disclosure |
 
 Compute "you saved X minutes" as the video length minus an estimated reading time. Leave it out if the result is under 2 minutes.
 
@@ -238,7 +238,7 @@ Bottom of the popup, 12 px from the edges, `--fm-surface-2` fill plus the floati
   /* space and shape */
   --fm-space-2xs: 4px; --fm-space-xs: 8px; --fm-space-sm: 12px; --fm-space-md: 16px;
   --fm-space-lg: 24px; --fm-space-xl: 32px; --fm-space-2xl: 48px;
-  --fm-radius-sm: 6px; --fm-radius-md: 12px; --fm-radius-lg: 20px; --fm-radius-full: 999px;
+  --fm-radius-sm: 6px; --fm-radius-md: 8px; --fm-radius-lg: 20px; --fm-radius-full: 999px;
   --fm-shadow-float: 0 8px 24px rgba(31, 27, 46, 0.18);
 
   /* motion */

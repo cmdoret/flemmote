@@ -38,6 +38,11 @@ interface CaptionTrack {
 interface Json3 {
   events?: unknown[];
 }
+/** `Video.render(response, "json")`. */
+interface Note {
+  summary: string;
+  points: { t: number; clock: string; text: string }[];
+}
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = $<HTMLFormElement>("settings");
@@ -45,8 +50,9 @@ const out = $<HTMLTextAreaElement>("out");
 /** Title of the video the current note is about; names the Obsidian file. */
 let title = "";
 
-function status(message: string) {
+function status(message: string, error = false) {
   $("status").textContent = message;
+  $("status").classList.toggle("error", error);
 }
 
 function loadSettings() {
@@ -57,7 +63,7 @@ function loadSettings() {
 async function grabCaptions() {
   const player = document.querySelector<Player>("#movie_player");
   const response = player?.getPlayerResponse?.();
-  if (!player || !response?.videoDetails) return { error: "Open a YouTube video page first." };
+  if (!player || !response?.videoDetails) return { error: "Open a YouTube video first." };
   const details = response.videoDetails;
   const meta = {
     id: details.videoId,
@@ -71,7 +77,7 @@ async function grabCaptions() {
   const tracks = response.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
   const asr = tracks.find((t) => t.kind === "asr");
   const track = tracks.find((t) => t.kind !== "asr" && (!asr || t.languageCode === asr.languageCode)) ?? asr;
-  if (!track) return { error: "This video has no captions (local transcription is planned for v2)." };
+  if (!track) return { error: "This video has no captions." };
 
   const fetchJson3 = async (url: string): Promise<Json3 | null> => {
     try {
@@ -120,7 +126,7 @@ async function summarize() {
   if (!settings.model) throw new Error("Set a model in Settings first.");
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined || !tab.url?.startsWith("https://www.youtube.com/")) {
-    throw new Error("Open a YouTube video page first.");
+    throw new Error("Open a YouTube video first.");
   }
 
   status("Reading captions…");
@@ -144,9 +150,40 @@ async function summarize() {
     body,
   });
   if (!res.ok) throw new Error(`LLM error ${res.status}: ${await res.text()}`);
-  out.value = video.render(await res.text(), settings.format);
+  const response = await res.text();
+  out.value = video.render(response, settings.format);
+  showNote(JSON.parse(video.render(response, "json")), tab.id);
   title = result.meta.title;
   status("Done.");
+}
+
+/** The summary, and a chip per point that seeks the video in `tabId`. */
+function showNote({ summary, points }: Note, tabId: number) {
+  $("summary").textContent = summary;
+  $("points").replaceChildren(
+    ...points.map(({ t, clock, text }) => {
+      const chip = Object.assign(document.createElement("button"), {
+        className: "chip",
+        textContent: clock,
+        ariaLabel: `Jump to ${clock}`,
+        onclick: () =>
+          chrome.scripting
+            .executeScript({
+              target: { tabId },
+              func: (secs: number) => {
+                const video = document.querySelector<HTMLVideoElement>("#movie_player video");
+                if (video) video.currentTime = secs;
+              },
+              args: [t],
+            })
+            .catch(report),
+      });
+      const li = document.createElement("li");
+      li.append(chip, text);
+      return li;
+    }),
+  );
+  $("note").hidden = false;
 }
 
 /** Obsidian's `new` URI reads the note from the clipboard, so its length is unlimited. */
@@ -168,11 +205,14 @@ async function saveSettings() {
 }
 
 await init();
-for (const [name, value] of Object.entries(await loadSettings())) {
+const saved = await loadSettings();
+for (const [name, value] of Object.entries(saved)) {
   (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement).value = value;
 }
+// First run: show where to set the model.
+(form.parentElement as HTMLDetailsElement).open = !saved.model;
 
-const report = (e: unknown) => status(e instanceof Error ? e.message : String(e));
+const report = (e: unknown) => status(e instanceof Error ? e.message : String(e), true);
 const go = $<HTMLButtonElement>("go");
 go.onclick = async () => {
   go.disabled = true; // one request at a time

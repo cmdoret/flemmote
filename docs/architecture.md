@@ -18,7 +18,7 @@ flowchart LR
 | `components/core/src/lib.rs` | `Video`: `parse`, `prompt` and `note`. Its JS methods wrap them. |
 | `components/core/src/transcript.rs` | Caption events into ~20 s segments, and timestamp snapping. |
 | `components/core/src/llm.rs` | System prompt, JSON schema, chat-completions request and reply. |
-| `components/core/src/note.rs` | Markdown and Logseq renderers. |
+| `components/core/src/note.rs` | Markdown, Logseq and JSON renderers. The panel shows the JSON. |
 | `components/extension/src/panel.ts` | Caption grab, LLM call, UI and settings. |
 | `components/cli/src/youtube.rs` | Captions and metadata from YouTube's player API. |
 | `components/cli/src/model.rs` | The local model, run by mistral.rs. |

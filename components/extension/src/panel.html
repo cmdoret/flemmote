@@ -4,21 +4,82 @@
   <meta charset="utf-8">
   <title>flemmote</title>
   <style>
-    body { font: 14px system-ui, sans-serif; margin: 8px; display: flex; flex-direction: column; gap: 8px; }
-    textarea { width: 100%; box-sizing: border-box; height: 60vh; font: 12px ui-monospace, monospace; }
-    label { display: block; margin: 4px 0; }
-    input, select { width: 100%; box-sizing: border-box; }
-    #status { color: #666; white-space: pre-wrap; }
+    /* Tokens from docs/DESIGN_SYSTEM.md §9, only those used here. */
+    :root {
+      --fm-ink: #1F1B2E; --fm-peri: #8C9BFF;
+      --fm-bg: #FFFFFF; --fm-surface: #F4F2EE; --fm-surface-2: #ECE9F5; --fm-border: #D9D4CB;
+      --fm-text: #1F1B2E; --fm-text-muted: #4B4558; --fm-primary: #FFD23F; --fm-on-primary: #1F1B2E;
+      --fm-link: #4351D6; --fm-timestamp-bg: #E4E8FF; --fm-focus: #5563E8; --fm-danger: #C8321A;
+      --fm-font-body: "DM Sans", system-ui, sans-serif;
+      --fm-font-mono: "DM Mono", ui-monospace, monospace;
+      --fm-ease: cubic-bezier(0.3, 0, 0.2, 1);
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fm-bg: #1F1B2E; --fm-surface: #2A2540; --fm-surface-2: #352F4F; --fm-border: #4A4366;
+        --fm-text: #F6F4FB; --fm-text-muted: #B9B3CC; --fm-link: #A9B4FF; --fm-timestamp-bg: #352F4F;
+        --fm-focus: #A9B4FF; --fm-danger: #FF8A7A;
+      }
+    }
+    body {
+      margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      background: var(--fm-bg); color: var(--fm-text); font: 14px/21px var(--fm-font-body);
+    }
+    p { margin: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button {
+      height: 40px; padding: 0 16px; border: 0; border-radius: 8px; font-weight: 500; cursor: pointer;
+      background: var(--fm-surface); transition: filter 200ms var(--fm-ease);
+    }
+    #go { background: var(--fm-primary); color: var(--fm-on-primary); }
+    button:hover { filter: brightness(0.94); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: default; }
+    :focus-visible { outline: 2px solid var(--fm-focus); outline-offset: 2px; }
+    input, select, textarea {
+      width: 100%; box-sizing: border-box; padding: 6px 8px;
+      background: var(--fm-surface); border: 1px solid var(--fm-border); border-radius: 6px;
+    }
+    textarea { height: 40vh; font: 12px/16px var(--fm-font-mono); }
+    label { display: block; margin: 8px 0; }
+    summary { cursor: pointer; color: var(--fm-text-muted); }
+    #status { font-size: 12px; line-height: 16px; color: var(--fm-text-muted); white-space: pre-wrap; }
+    #status.error { color: var(--fm-danger); }
+    @media (prefers-reduced-motion: no-preference) {
+      #go:disabled + #status { animation: snooze 1.6s var(--fm-ease) infinite alternate; }
+      @keyframes snooze { to { opacity: 0.4; } }
+    }
+    #note:not([hidden]) { display: flex; flex-direction: column; gap: 12px; }
+    #summary { padding: 12px; background: var(--fm-surface-2); border-radius: 8px; }
+    /* One grid for all rows, so the text lines up after timestamps of any length. */
+    #points { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: auto 1fr; }
+    #points li {
+      grid-column: span 2; display: grid; grid-template-columns: subgrid; gap: 8px; align-items: baseline;
+      padding: 8px 4px; border-bottom: 1px solid var(--fm-border);
+    }
+    .chip {
+      justify-self: start; height: auto; padding: 2px 6px; border-radius: 6px;
+      font: 500 13px/20px var(--fm-font-mono); color: var(--fm-link); background: var(--fm-timestamp-bg);
+    }
+    .chip:hover { filter: none; color: var(--fm-ink); background: var(--fm-peri); }
   </style>
 </head>
 <body>
-  <button id="go" type="button">Summarize this video</button>
-  <div id="status" role="status"></div>
-  <textarea id="out" aria-label="Generated note"></textarea>
-  <div>
-    <button id="copy" type="button">Copy</button>
-    <button id="obsidian" type="button">Open in Obsidian</button>
-  </div>
+  <button id="go" type="button">Summarise this video</button>
+  <p id="status" role="status"></p>
+  <section id="note" hidden>
+    <p id="summary"></p>
+    <ul id="points"></ul>
+    <details>
+      <summary>Edit note</summary>
+      <textarea id="out" aria-label="Note to export"></textarea>
+    </details>
+    <div>
+      <button id="copy" type="button">Copy note</button>
+      <button id="obsidian" type="button">Open in Obsidian</button>
+    </div>
+  </section>
   <details>
     <summary>Settings</summary>
     <form id="settings">
