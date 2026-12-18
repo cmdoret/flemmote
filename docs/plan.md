@@ -19,7 +19,7 @@ Everything in the Rust binary: no LLM server, no yt-dlp, no ffmpeg.
 - [ ] No captions: audio → 16 kHz mono (symphonia, rubato) → local ASR (whisper-rs, candle's Whisper, or Gemma 4's audio input on 20 s windows) → cues.
   - Downloading the audio is the hard part: YouTube's stream URLs need its JS challenges solved.
 
-Constraints: the iOS client version in `youtube.rs` must follow YouTube's. mistral.rs comes from git (newer releases are not on crates.io), and its loose requirements need two pins in `components/cli/Cargo.toml`. YouTube ToS forbids downloading, so never publish to the Chrome Web Store.
+Constraint: YouTube ToS forbids downloading, so never publish to the Chrome Web Store.
 
 ## Later (only if needed)
 

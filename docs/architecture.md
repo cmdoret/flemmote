@@ -54,5 +54,5 @@ sequenceDiagram
 - **The extension reads captions from the page:**
   - The script reads the player response and fetches the caption track as `json3`.
   - If that comes back empty (PO token required), it reuses the `timedtext` URL the player fetched, which carries the token. If captions are off, it reloads the player's captions module first, so the player fetches one.
-- **The CLI asks YouTube's player API as the iOS app does.** Its caption URLs need no PO token, unlike the web player's. Its client version must follow YouTube's: yt-dlp's `_base.py` has the current one.
+- **The caption track is picked twice, the same way:** in `panel.ts`, which runs in YouTube's page without the WASM core, and in `youtube.rs`. Change both together.
 - **No bundler.** `wasm-bindgen --target web` produces an ES module, and `tsc` emits `panel.js` next to it in `.output/extension/`, with the static files.
