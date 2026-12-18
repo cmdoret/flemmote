@@ -15,7 +15,7 @@ It reads the video's captions, so a model never makes up a timestamp. Use it in 
 ```mermaid
 flowchart LR
     V[YouTube video] --> E[Chrome extension] --> S["OpenAI-compatible endpoint"] --> N[Note]
-    V --> C[flemmote command] --> M["Built-in local model"] --> N
+    V --> C[flem command] --> M["Built-in local model"] --> N
 ```
 
 Both are built with [Nix](https://nixos.org/download):
@@ -44,10 +44,12 @@ With a thinking model, disable thinking in *Settings* to speed up the summarizat
 
 ## Command line
 
-`flemmote` is a single binary that fetches the captions and runs Gemma 4 E2B on your machine (using mistral.rs).
+`flem` is a single binary that fetches the captions and runs Gemma 4 E2B on your machine (using mistral.rs).
+Download it from the [releases](https://github.com/cmdoret/flemmote/releases) (Linux x86_64 and aarch64, macOS aarch64), or build it:
 
 ```sh
-nix develop --command just rust::run https://youtu.be/aircAruvnKk > note.md
+flem https://youtu.be/aircAruvnKk > note.md
+nix develop --command just rust::run https://youtu.be/aircAruvnKk > note.md   # from source
 ```
 
 `--model <repo>/<file.gguf>` runs another GGUF model, and `--help` lists every option.

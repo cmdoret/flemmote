@@ -17,7 +17,7 @@ Code lives in `components/<name>/`, instead of `src/`:
 
 - `components/core/`: the Rust crate, compiled to WASM for the extension and linked into
   the CLI. `Video` in `src/lib.rs` is its whole API.
-- `components/cli/`: the `flemmote` binary. `src/youtube.rs` fetches the captions,
+- `components/cli/`: the `flem` binary. `src/youtube.rs` fetches the captions,
   `src/model.rs` runs the model with mistral.rs.
 - `components/extension/`: the Chrome MV3 extension. `src/panel.ts` is the side panel,
   `src/manifest.json` its permissions.
