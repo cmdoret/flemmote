@@ -24,9 +24,18 @@ struct Args {
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = Args::parse();
-    let id = youtube::video_id(&args.video).context("not a YouTube video URL or ID")?;
+    // Progress on stderr, the note alone on stdout. mistral.rs warns about the model assets it
+    // discards, so only its errors show; RUST_LOG overrides the levels.
+    let levels = EnvFilter::try_from_default_env()
+        .unwrap_or_else(|_| EnvFilter::new("tldw_nugget=info,error"));
+    tracing_subscriber::fmt()
+        .with_env_filter(levels)
+        .with_writer(std::io::stderr)
+        .without_time()
+        .with_target(false)
+        .init();
 
-    eprintln!("Reading captions…");
+    let id = youtube::video_id(&args.video).context("not a YouTube video URL or ID")?;
     let video = Video::parse(&youtube::page(&id).await?)?;
     let content = model::complete(video.prompt()).await?;
     print!("{}", video.note(&content, args.format)?);

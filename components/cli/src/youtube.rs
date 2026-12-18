@@ -4,11 +4,11 @@ use anyhow::{Context, Result, bail};
 use reqwest::{Client, Url};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use tracing::info;
 
 const PLAYER_URL: &str = "https://www.youtube.com/youtubei/v1/player?prettyPrint=false";
-// ponytail: the iOS client as yt-dlp sent it in 2026-12. Its caption URLs need no proof-of-origin token,
-// unlike the web player's. When YouTube rejects it, copy the current values from yt-dlp's
-// yt_dlp/extractor/youtube/_base.py.
+// ponytail: the iOS client as yt-dlp sent it in 2026-12. When YouTube rejects it, copy the
+// current values from yt-dlp's yt_dlp/extractor/youtube/_base.py.
 const CLIENT_VERSION: &str = "21.26.4";
 const USER_AGENT: &str =
     "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)";
@@ -36,6 +36,9 @@ struct Details {
     author: String,
     #[serde(default)]
     short_description: String,
+    /// Seconds, as a string.
+    #[serde(default)]
+    length_seconds: String,
 }
 
 #[derive(Default, Deserialize)]
@@ -154,6 +157,20 @@ pub(crate) async fn page(id: &str) -> Result<String> {
             .caption_tracks,
     )
     .context("this video has no captions")?;
+    let length: u32 = details.length_seconds.parse().unwrap_or_default();
+    let captions = if track.kind.as_deref() == Some("asr") {
+        "auto-captions"
+    } else {
+        "captions"
+    };
+    info!(
+        "Reading captions: {:?} by {} ({}:{:02}, {} {captions})",
+        details.title,
+        details.author,
+        length / 60,
+        length % 60,
+        track.language_code
+    );
 
     let mut url = Url::parse(&track.base_url)?;
     let query: Vec<(String, String)> = url
