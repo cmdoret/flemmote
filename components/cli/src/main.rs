@@ -19,7 +19,7 @@ use tracing_subscriber::EnvFilter;
 struct Args {
     /// The video: its URL or ID.
     video: String,
-    /// The note's format: markdown or logseq.
+    /// The note's format: markdown, logseq or json.
     #[arg(long, default_value = "markdown")]
     format: Format,
     /// The model: a GGUF file in a Hugging Face repo or a local directory, as <repo>/<file>.

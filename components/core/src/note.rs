@@ -115,13 +115,13 @@ fn yaml(s: &str) -> String {
     Value::from(s).to_string()
 }
 
-/// `MM:SS`, or `H:MM:SS` from one hour on.
+/// `M:SS`, or `H:MM:SS` from one hour on.
 fn clock(secs: u32) -> String {
     let (h, m, s) = (secs / 3600, secs / 60 % 60, secs % 60);
     if h > 0 {
         format!("{h}:{m:02}:{s:02}")
     } else {
-        format!("{m:02}:{s:02}")
+        format!("{m}:{s:02}")
     }
 }
 
@@ -163,8 +163,8 @@ tags: ["x","y"]
 
 > S two
 
-- [00:25](https://youtu.be/abc123?t=25) mid line
-- [01:23](https://youtu.be/abc123?t=83) late
+- [0:25](https://youtu.be/abc123?t=25) mid line
+- [1:23](https://youtu.be/abc123?t=83) late
 - [1:02:05](https://youtu.be/abc123?t=3725) hour
 "#;
         assert_eq!(render_fixture("markdown"), expected);
@@ -185,6 +185,16 @@ tags: ["x","y"]
             \t- {{youtube-timestamp 83}} late\n\
             \t- {{youtube-timestamp 3725}} hour\n";
         assert_eq!(render_fixture("logseq"), expected);
+    }
+
+    #[test]
+    fn renders_json_for_the_panel() {
+        let expected = json!({"summary": "S two", "tags": ["x", "y"], "points": [
+            {"t": 25, "clock": "0:25", "text": "mid line"},
+            {"t": 83, "clock": "1:23", "text": "late"},
+            {"t": 3725, "clock": "1:02:05", "text": "hour"}]});
+        let rendered: Value = serde_json::from_str(&render_fixture("json")).unwrap();
+        assert_eq!(rendered, expected);
     }
 
     #[test]

@@ -5,7 +5,7 @@ Turns a YouTube video into a short note for Obsidian or Logseq, listing key poin
 ```markdown
 > Neural networks process input through layers of weighted sums and activation functions to recognize patterns.
 
-- [03:46](https://youtu.be/aircAruvnKk?t=226) Network has input layer (784 neurons) and output layer (10 neurons).
+- [3:46](https://youtu.be/aircAruvnKk?t=226) Network has input layer (784 neurons) and output layer (10 neurons).
 - [11:15](https://youtu.be/aircAruvnKk?t=675) Bias is added to the weighted sum before activation.
 - [17:30](https://youtu.be/aircAruvnKk?t=1050) ReLU is often used instead of sigmoid for modern networks.
 ```

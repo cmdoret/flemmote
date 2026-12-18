@@ -159,7 +159,7 @@ mod tests {
             serde_json::json!({"choices": [{"message": {"content": content}}]}).to_string();
         let note = video.render(&response, "markdown").unwrap();
         assert!(
-            note.ends_with("> S\n\n- [00:30](https://youtu.be/ID?t=30) P\n"),
+            note.ends_with("> S\n\n- [0:30](https://youtu.be/ID?t=30) P\n"),
             "{note}"
         );
     }
