@@ -6,8 +6,8 @@ tldw-nugget turns the captions of a YouTube video into a short note with timesta
 the browser through any OpenAI-compatible LLM, or on the command line with a local model.
 Read `docs/architecture.md` before changing the pipeline.
 
-- Logic goes in the Rust core (tested); the extension and the CLI only do I/O: fetch
-  captions, run or call the LLM, show the note.
+- Logic is in Rust and tested, in the core when the extension and the CLI share it. The
+  extension only does I/O: grab captions, call the LLM, show the note.
 - Timestamps come from the transcript, never from the model alone: they are snapped to
   caption segments.
 
@@ -46,7 +46,7 @@ Run inside the dev shell (`nix develop`, or direnv).
 
 Focus on keeping the repository readable, clean and maintainable:
 - Always check rust code against the skills for conventions and patterns.
-- Avoid overengineering or unnecessary complexity.
+- Avoid over-engineering or unnecessary complexity.
 - Keep comments lean, only mention what is directly relevant.
 - When making tests, ensure test case are not redundant. Only test our code, not underlying libraries.
 
