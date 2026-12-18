@@ -7,7 +7,8 @@ mod youtube;
 
 use anyhow::{Context, Result};
 use clap::Parser;
-use tldw_nugget::Video;
+use tldw_nugget::{Format, Video};
+use tracing_subscriber::EnvFilter;
 
 /// Writes a short note with timestamps for a YouTube video, using a local model.
 #[derive(Parser)]
@@ -15,9 +16,9 @@ use tldw_nugget::Video;
 struct Args {
     /// The video: its URL or ID.
     video: String,
-    /// The note's format.
-    #[arg(long, default_value = "markdown", value_parser = ["markdown", "logseq"])]
-    format: String,
+    /// The note's format: markdown or logseq.
+    #[arg(long, default_value = "markdown")]
+    format: Format,
 }
 
 #[tokio::main]
@@ -28,6 +29,6 @@ async fn main() -> Result<()> {
     eprintln!("Reading captions…");
     let video = Video::parse(&youtube::page(&id).await?)?;
     let content = model::complete(video.prompt()).await?;
-    print!("{}", video.note(&content, &args.format)?);
+    print!("{}", video.note(&content, args.format)?);
     Ok(())
 }
