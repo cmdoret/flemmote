@@ -113,7 +113,7 @@ impl Video {
         llm::request(&self.prompt(), model, reasoning_effort.as_deref())
     }
 
-    /// [`Video::note`] from a chat-completions `response` body, in `format` (`"markdown"` or `"logseq"`).
+    /// [`Video::note`] from a chat-completions `response` body, in `format` (`"markdown"`, `"logseq"` or `"json"`).
     ///
     /// # Errors
     ///

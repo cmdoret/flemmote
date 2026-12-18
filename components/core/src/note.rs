@@ -3,7 +3,7 @@
 use std::fmt;
 use std::str::FromStr;
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::llm::Reply;
 use crate::transcript::Transcript;
@@ -16,6 +16,8 @@ pub enum Format {
     Markdown,
     /// Logseq properties and `{{youtube-timestamp S}}` blocks, which seek the embedded video.
     Logseq,
+    /// `{summary, points: [{t, clock, text}], tags}`, for the extension's panel.
+    Json,
 }
 
 impl FromStr for Format {
@@ -25,6 +27,7 @@ impl FromStr for Format {
         match s {
             "markdown" => Ok(Self::Markdown),
             "logseq" => Ok(Self::Logseq),
+            "json" => Ok(Self::Json),
             _ => Err(Error::Format(s.to_owned())),
         }
     }
@@ -104,6 +107,17 @@ impl fmt::Display for Note<'_> {
                 for (t, text) in points {
                     writeln!(f, "\t- {{{{youtube-timestamp {t}}}}} {text}")?;
                 }
+            }
+            Format::Json => {
+                let points: Vec<_> = points
+                    .iter()
+                    .map(|(t, text)| json!({"t": t, "clock": clock(*t), "text": text}))
+                    .collect();
+                write!(
+                    f,
+                    "{}",
+                    json!({"summary": summary, "points": points, "tags": tags})
+                )?;
             }
         }
         Ok(())
