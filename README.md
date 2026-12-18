@@ -1,4 +1,4 @@
-# flemmote
+![# flemmote](docs/assets/logo/flemmote-lockup-light.svg)
 
 Turns a YouTube video into a short note for Obsidian or Logseq, listing key points with timestamps.
 
