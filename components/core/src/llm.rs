@@ -78,11 +78,9 @@ pub(crate) fn prompt(meta: &Meta, transcript: &Transcript) -> Prompt {
 }
 
 /// Chat-completions request body for `prompt`, with its schema as the response format.
-/// Without `reasoning_effort`, the model thinks as much as it defaults to.
 pub(crate) fn request(prompt: &Prompt, model: &str, reasoning_effort: Option<&str>) -> String {
     let mut body = json!({
         "model": model,
-        "temperature": 0,
         "messages": [
             {"role": "system", "content": prompt.system},
             {"role": "user", "content": prompt.user}
@@ -140,6 +138,7 @@ mod tests {
         .unwrap();
         assert_eq!(body["model"], "m");
         assert!(body.get("reasoning_effort").is_none());
+        assert!(body.get("temperature").is_none());
         let user = body["messages"][1]["content"].as_str().unwrap();
         assert!(
             user.contains(&format!("Description: {}\n", "d".repeat(DESCRIPTION_CHARS))),
