@@ -15,9 +15,9 @@ default:
 # Lint the code
 lint *args:
   @"{{nu_log}}" info "Linting typescript code..."
-  biome lint --config-path "{{biome_config}}" --error-on-warnings "$@" "{{ext_dir}}/src"
+  @biome lint --config-path "{{biome_config}}" --error-on-warnings "$@" "{{ext_dir}}/src"
 
-# Build the extension into .output/extension. tsc checks it against the bindings: rust::build first.
+# Build the extension. tsc checks it against the bindings: rust::build first.
 build: npm-ci
   #!/usr/bin/env nu
   source {{nu_log}}

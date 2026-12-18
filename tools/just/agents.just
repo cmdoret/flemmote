@@ -11,7 +11,7 @@ vendir_lock := root_dir / "tools/vendir/vendir.lock.yml"
 default:
   @just -f "{{source_file()}}" --list --unsorted
 
-# Sync agent skills into .agents/, at the locked versions if locked
+# Sync agent skills with the lock.
 sync: && link
   #!/usr/bin/env bash
   set -euo pipefail
@@ -20,12 +20,12 @@ sync: && link
   "{{nu_log}}" info "Syncing agent skills..."
   vendir sync $locked --file "{{vendir_cfg}}" --lock-file "{{vendir_lock}}"
 
-# Update agent skills to their latest versions, and their lock
+# Update agent skills and their lock.
 update: && link
   @"{{nu_log}}" info "Updating agent skills..."
   cd "{{root_dir}}" && vendir sync --file "{{vendir_cfg}}" --lock-file "{{vendir_lock}}"
 
-# Link CLAUDE.md and each skill into .claude/skills, where Claude Code finds them
+# Link CLAUDE.md and each skill into .claude/skills.
 [private]
 link:
   #!/usr/bin/env bash

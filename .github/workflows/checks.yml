@@ -33,6 +33,5 @@ jobs:
       - name: Test
         run: nix develop .#ci --command just test
 
-      # The WASM core, then the panel: tsc type-checks it against the bindings.
       - name: Build
         run: nix develop .#ci --command just build
