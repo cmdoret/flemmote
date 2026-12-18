@@ -1,53 +1,61 @@
 # tldw-nugget
 
-Generate minimal timestamped notes from a Youtube video, using the format of your favourite note-taking system.
+Turns a YouTube video into a short note for Obsidian or Logseq, listing key points with timestamps.
 
-How it works:
-1. A browser extension (Chrome MV3) reads the video's captions from the page.
-2. Any OpenAI-compatible LLM (local or cloud) picks out the key points.
-3. The extension renders them with clickable timestamps.
+```markdown
+> Neural networks process input through layers of weighted sums and activation functions to recognize patterns.
 
-Or, with no browser and no LLM server, the `tldw-nugget` command does all three with a local model.
+- [03:46](https://youtu.be/aircAruvnKk?t=226) Network has input layer (784 neurons) and output layer (10 neurons).
+- [11:15](https://youtu.be/aircAruvnKk?t=675) Bias is added to the weighted sum before activation.
+- [17:30](https://youtu.be/aircAruvnKk?t=1050) ReLU is often used instead of sigmoid for modern networks.
+```
 
-- **Obsidian / markdown:** `- [01:23](https://youtu.be/ID?t=83) point`. These links work in any markdown app. Plugins such as Timecodes or Media Extended play them inside Obsidian.
-- **Logseq:** `{{video url}}` with child blocks `{{youtube-timestamp 83}} point`, which seek the embedded video.
+It reads the video's captions, so a model never makes up a timestamp. Use it in two ways:
 
-## Install
+```mermaid
+flowchart LR
+    V[YouTube video] --> E[Chrome extension] --> S["OpenAI-compatible endpoint"] --> N[Note]
+    V --> C[tldw-nugget command] --> M["Built-in local model"] --> N
+```
 
-Build it with [Nix](https://nixos.org/download):
+Both are built with [Nix](https://nixos.org/download):
 
 ```sh
 git clone https://github.com/cmdoret/tldw-nugget && cd tldw-nugget
+```
+
+## Browser extension
+
+```sh
 nix develop --command just build
 ```
 
-Load it: open `chrome://extensions`, turn on Developer mode, click *Load unpacked*, and select `.output/extension/`.
-Click the toolbar icon to open the side panel, then fill in *Settings*.
+In Chrome or Chromium, open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked*, and select `.output/extension/`.
+The toolbar icon opens the side panel: set your LLM in *Settings*, then open a video and click _summarize_.
 
-## Command line
-
-`tldw-nugget` fetches the captions itself and runs Gemma 4 E2B on your machine: a 4 GB download on first use.
-
-```sh
-nix develop --command just rust::run https://youtu.be/dQw4w9WgXcQ > note.md
-```
-
-Add `--format logseq` for Logseq.
-
-## LLM backends
-
-Any `/v1/chat/completions` endpoint works: Ollama, LM Studio, llama.cpp server, vLLM, OpenRouter, OpenAI, or the OpenAI-compatible endpoints of Gemini and Anthropic.
-
-Ollama needs two environment variables:
+Any OpenAI-compatible LLM works (e.g. Ollama, llama.cpp, OpenRouter, Anthropic).
+Ollama needs two environment variables, or it rejects the extension and truncates long transcripts:
 
 ```sh
 OLLAMA_ORIGINS='chrome-extension://*' OLLAMA_CONTEXT_LENGTH=32768 ollama serve
 ```
 
-Without `OLLAMA_CONTEXT_LENGTH`, Ollama silently truncates long transcripts. A 1 h video is about 15k tokens.
+With a thinking model, disable thinking in *Settings* to speed up the summarization (at the cost of quality).
+
+## Command line
+
+`tldw-nugget` is a single binary that fetches the captions and runs Gemma 4 E2B on your machine (using mistral.rs).
+
+```sh
+nix develop --command just rust::run https://youtu.be/aircAruvnKk > note.md
+```
+
+> [!WARNING]
+> The first run downloads the model (4 GB).
+> On an 8-core CPU, the first build takes about 15 minutes, and a 20-minute video 2 to 4 minutes.
 
 ## Docs
 
 - [Architecture](docs/architecture.md)
-- [Plan / next steps](docs/plan.md)
+- [Plan](docs/plan.md)
 - [Contributing](docs/contributing.md)
