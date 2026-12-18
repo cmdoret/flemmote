@@ -11,6 +11,9 @@ mod ts 'tools/just/ts.just'
 # Manage nix outputs
 [group("modules")]
 mod nix 'tools/just/nix.just'
+# Manage release binaries
+[group("modules")]
+mod release 'tools/just/release.just'
 # Manage agent guidelines and skills
 [group("modules")]
 mod agents 'tools/just/agents.just'

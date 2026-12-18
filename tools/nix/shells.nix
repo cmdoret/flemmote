@@ -16,6 +16,7 @@ let
     wasm-bindgen-cli_0_2_130 # must match the wasm-bindgen pin in components/core/Cargo.toml
   ];
   devTools = with pkgs; [
+    cargo-edit # cargo set-version, for just release::bump
     prek
     vendir
   ];
