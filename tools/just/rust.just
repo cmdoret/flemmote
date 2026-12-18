@@ -3,7 +3,7 @@ set shell := ["bash", "-cue"]
 
 root_dir := justfile_directory()
 out_dir := root_dir / ".output"
-wasm := env("CARGO_TARGET_DIR", root_dir / "target") / "wasm32-unknown-unknown/wasm/flemmote.wasm"
+wasm := env("CARGO_TARGET_DIR", out_dir / "target") / "wasm32-unknown-unknown/wasm/flemmote.wasm"
 nu_log := root_dir / "tools/nu/log.nu"
 
 # List the recipes

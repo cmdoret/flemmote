@@ -3,7 +3,7 @@ set shell := ["bash", "-cue"]
 
 root_dir := justfile_directory()
 out_dir := root_dir / ".output/release"
-target_dir := env("CARGO_TARGET_DIR", root_dir / "target")
+target_dir := env("CARGO_TARGET_DIR", root_dir / ".output/target")
 nu_log := root_dir / "tools/nu/log.nu"
 nu_cmd := root_dir / "tools/nu/release.nu"
 manifest := root_dir / "components/cli/Cargo.toml"
