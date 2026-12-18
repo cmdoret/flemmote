@@ -111,7 +111,7 @@ fn choose(tracks: &[Track]) -> Option<&Track> {
         .or(asr)
 }
 
-/// The `{meta, events}` of video `id`, for [`tldw_nugget::Video::parse`].
+/// The `{meta, events}` of video `id`, for [`flemmote::Video::parse`].
 pub(crate) async fn page(id: &str) -> Result<String> {
     let client = Client::builder().user_agent(USER_AGENT).build()?;
     let request = json!({

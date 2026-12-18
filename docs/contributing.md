@@ -5,7 +5,7 @@
 Set up [Nix](https://nixos.org/download) and [direnv](https://direnv.net) for your shell:
 
 ```sh
-git clone https://github.com/cmdoret/tldw-nugget && cd tldw-nugget
+git clone https://github.com/cmdoret/flemmote && cd flemmote
 direnv allow   # or: nix develop
 just setup     # git hooks, agent skills
 ```

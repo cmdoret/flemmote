@@ -1445,6 +1445,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "flemmote"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "flemmote-cli"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "flemmote",
+ "mistralrs",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "tokenizers 0.21.4",
+ "tokio",
+ "toktrie_hf_tokenizers",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "float8"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5331,34 +5359,6 @@ name = "tinyvec"
 version = "1.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
-
-[[package]]
-name = "tldw-nugget"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "wasm-bindgen",
-]
-
-[[package]]
-name = "tldw-nugget-cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "mistralrs",
- "reqwest 0.13.5",
- "serde",
- "serde_json",
- "tldw-nugget",
- "tokenizers 0.21.4",
- "tokio",
- "toktrie_hf_tokenizers",
- "tracing",
- "tracing-subscriber",
-]
 
 [[package]]
 name = "tokenizers"

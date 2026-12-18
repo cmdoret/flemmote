@@ -1,4 +1,4 @@
-# tldw-nugget
+# flemmote
 
 Turns a YouTube video into a short note for Obsidian or Logseq, listing key points with timestamps.
 
@@ -15,13 +15,13 @@ It reads the video's captions, so a model never makes up a timestamp. Use it in 
 ```mermaid
 flowchart LR
     V[YouTube video] --> E[Chrome extension] --> S["OpenAI-compatible endpoint"] --> N[Note]
-    V --> C[tldw-nugget command] --> M["Built-in local model"] --> N
+    V --> C[flemmote command] --> M["Built-in local model"] --> N
 ```
 
 Both are built with [Nix](https://nixos.org/download):
 
 ```sh
-git clone https://github.com/cmdoret/tldw-nugget && cd tldw-nugget
+git clone https://github.com/cmdoret/flemmote && cd flemmote
 ```
 
 ## Browser extension
@@ -44,7 +44,7 @@ With a thinking model, disable thinking in *Settings* to speed up the summarizat
 
 ## Command line
 
-`tldw-nugget` is a single binary that fetches the captions and runs Gemma 4 E2B on your machine (using mistral.rs).
+`flemmote` is a single binary that fetches the captions and runs Gemma 4 E2B on your machine (using mistral.rs).
 
 ```sh
 nix develop --command just rust::run https://youtu.be/aircAruvnKk > note.md

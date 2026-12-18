@@ -1,4 +1,4 @@
-//! tldw-nugget core: caption cues -> LLM request -> timestamped PKMS note (Obsidian markdown or Logseq).
+//! flemmote core: caption cues -> LLM request -> timestamped PKMS note (Obsidian markdown or Logseq).
 //!
 //! Pure logic, compiled to WASM for the browser extension and linked natively into the CLI; both do the I/O.
 //! [`Video`] is the whole API.

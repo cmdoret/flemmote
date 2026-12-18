@@ -5,8 +5,8 @@ use std::io::Write;
 use std::path::Path;
 
 use anyhow::{Context, Result};
+use flemmote::Prompt;
 use serde_json::json;
-use tldw_nugget::Prompt;
 
 use crate::model::Completion;
 

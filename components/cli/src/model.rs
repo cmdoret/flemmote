@@ -4,8 +4,8 @@ use std::io::{IsTerminal, stderr};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
+use flemmote::Prompt;
 use mistralrs::{Constraint, GgufModelBuilder, RequestBuilder, Response, TextMessageRole, Usage};
-use tldw_nugget::Prompt;
 use tracing::info;
 
 /// Downloaded from Hugging Face on first use, then cached.

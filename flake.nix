@@ -1,5 +1,5 @@
 {
-  description = "tldw-nugget: minimal, timestamped notes from YouTube videos";
+  description = "flemmote: minimal, timestamped notes from YouTube videos";
 
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 

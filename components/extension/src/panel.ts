@@ -1,4 +1,4 @@
-import init, { Video } from "./pkg/tldw_nugget.js";
+import init, { Video } from "./pkg/flemmote.js";
 
 interface Settings {
   baseURL: string;

@@ -1,4 +1,4 @@
-//! `tldw-nugget <video>`: a short note with timestamps for a YouTube video, written by a local model.
+//! `flemmote <video>`: a short note with timestamps for a YouTube video, written by a local model.
 
 #![forbid(unsafe_code)]
 
@@ -10,12 +10,12 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result};
 use clap::Parser;
-use tldw_nugget::{Format, Video};
+use flemmote::{Format, Video};
 use tracing_subscriber::EnvFilter;
 
 /// Writes a short note with timestamps for a YouTube video, using a local model.
 #[derive(Parser)]
-#[command(version)]
+#[command(name = "flemmote", version)]
 struct Args {
     /// The video: its URL or ID.
     video: String,
@@ -39,8 +39,8 @@ async fn main() -> Result<()> {
     let args = Args::parse();
     // Progress on stderr, the note alone on stdout. mistral.rs warns about the model assets it
     // discards, so only its errors show; RUST_LOG overrides the levels.
-    let levels = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("tldw_nugget=info,error"));
+    let levels =
+        EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("flemmote=info,error"));
     tracing_subscriber::fmt()
         .with_env_filter(levels)
         .with_writer(std::io::stderr)
