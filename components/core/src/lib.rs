@@ -28,7 +28,10 @@ pub enum Error {
     #[error("unexpected LLM response: {0}")]
     Response(String),
     #[error("the model did not answer with a valid note ({cause}): {content}")]
-    Note { content: String, cause: serde_json::Error },
+    Note {
+        content: String,
+        cause: serde_json::Error,
+    },
 }
 
 /// Video metadata read from the watch page.
@@ -102,7 +105,10 @@ impl Video {
     /// The chat-completions request body asking `model` for a note, with `reasoning_effort` if given:
     /// `"none"` turns thinking off.
     #[must_use]
-    #[expect(clippy::needless_pass_by_value, reason = "wasm-bindgen takes no Option<&str>")]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "wasm-bindgen takes no Option<&str>"
+    )]
     pub fn request(&self, model: &str, reasoning_effort: Option<String>) -> String {
         llm::request(&self.prompt(), model, reasoning_effort.as_deref())
     }
@@ -137,13 +143,25 @@ mod tests {
             ]
         }"#;
         let video = Video::new(page).unwrap();
-        assert!(video.request("m", None).contains(r"[t=0] hello\n[t=30] world\n"));
-        assert!(video.request("m", Some("none".into())).contains(r#""reasoning_effort":"none""#));
+        assert!(
+            video
+                .request("m", None)
+                .contains(r"[t=0] hello\n[t=30] world\n")
+        );
+        assert!(
+            video
+                .request("m", Some("none".into()))
+                .contains(r#""reasoning_effort":"none""#)
+        );
 
         let content = r#"{"summary": "S", "points": [{"t": 31, "text": "P"}], "tags": []}"#;
-        let response = serde_json::json!({"choices": [{"message": {"content": content}}]}).to_string();
+        let response =
+            serde_json::json!({"choices": [{"message": {"content": content}}]}).to_string();
         let note = video.render(&response, "markdown").unwrap();
-        assert!(note.ends_with("> S\n\n- [00:30](https://youtu.be/ID?t=30) P\n"), "{note}");
+        assert!(
+            note.ends_with("> S\n\n- [00:30](https://youtu.be/ID?t=30) P\n"),
+            "{note}"
+        );
     }
 
     #[test]

@@ -10,7 +10,8 @@ const PLAYER_URL: &str = "https://www.youtube.com/youtubei/v1/player?prettyPrint
 // unlike the web player's. When YouTube rejects it, copy the current values from yt-dlp's
 // yt_dlp/extractor/youtube/_base.py.
 const CLIENT_VERSION: &str = "21.26.4";
-const USER_AGENT: &str = "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)";
+const USER_AGENT: &str =
+    "com.google.ios.youtube/21.26.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)";
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -74,7 +75,11 @@ pub(crate) fn video_id(input: &str) -> Option<String> {
         "youtu.be" => url.path_segments()?.next()?.to_owned(),
         host if host == "youtube.com" || host.ends_with(".youtube.com") => {
             match url.path_segments()?.collect::<Vec<_>>().as_slice() {
-                ["watch"] => url.query_pairs().find(|(key, _)| key == "v")?.1.into_owned(),
+                ["watch"] => url
+                    .query_pairs()
+                    .find(|(key, _)| key == "v")?
+                    .1
+                    .into_owned(),
                 ["shorts" | "embed" | "live", id, ..] => (*id).to_owned(),
                 _ => return None,
             }
@@ -86,7 +91,9 @@ pub(crate) fn video_id(input: &str) -> Option<String> {
 
 /// Video IDs are 11 characters of URL-safe base64.
 fn is_id(s: &str) -> bool {
-    s.len() == 11 && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    s.len() == 11
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
 /// A manual track in the spoken language (that of the auto captions), else the auto captions.
@@ -94,7 +101,10 @@ fn choose(tracks: &[Track]) -> Option<&Track> {
     let asr = tracks.iter().find(|t| t.kind.as_deref() == Some("asr"));
     tracks
         .iter()
-        .find(|t| t.kind.as_deref() != Some("asr") && asr.is_none_or(|asr| t.language_code == asr.language_code))
+        .find(|t| {
+            t.kind.as_deref() != Some("asr")
+                && asr.is_none_or(|asr| t.language_code == asr.language_code)
+        })
         .or(asr)
 }
 
@@ -129,18 +139,40 @@ pub(crate) async fn page(id: &str) -> Result<String> {
 
     let Playability { status, reason } = response.playability_status;
     if status != "OK" {
-        bail!("YouTube won't play this video: {}", reason.unwrap_or(status));
+        bail!(
+            "YouTube won't play this video: {}",
+            reason.unwrap_or(status)
+        );
     }
-    let details = response.video_details.context("YouTube sent no video details")?;
-    let track = choose(&response.captions.player_captions_tracklist_renderer.caption_tracks)
-        .context("this video has no captions")?;
+    let details = response
+        .video_details
+        .context("YouTube sent no video details")?;
+    let track = choose(
+        &response
+            .captions
+            .player_captions_tracklist_renderer
+            .caption_tracks,
+    )
+    .context("this video has no captions")?;
 
     let mut url = Url::parse(&track.base_url)?;
-    let query: Vec<(String, String)> =
-        url.query_pairs().filter(|(key, _)| key != "fmt").map(|(k, v)| (k.into(), v.into())).collect();
-    url.query_pairs_mut().clear().extend_pairs(query).append_pair("fmt", "json3");
-    let json3: Json3 =
-        client.get(url).send().await?.error_for_status()?.json().await.context("reading the captions")?;
+    let query: Vec<(String, String)> = url
+        .query_pairs()
+        .filter(|(key, _)| key != "fmt")
+        .map(|(k, v)| (k.into(), v.into()))
+        .collect();
+    url.query_pairs_mut()
+        .clear()
+        .extend_pairs(query)
+        .append_pair("fmt", "json3");
+    let json3: Json3 = client
+        .get(url)
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await
+        .context("reading the captions")?;
 
     // The iOS player response carries no publish date.
     let meta = json!({
@@ -168,7 +200,11 @@ mod tests {
         ] {
             assert_eq!(video_id(input).as_deref(), Some("dQw4w9WgXcQ"), "{input}");
         }
-        for input in ["https://example.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/@channel", "too-short"] {
+        for input in [
+            "https://example.com/watch?v=dQw4w9WgXcQ",
+            "https://www.youtube.com/@channel",
+            "too-short",
+        ] {
             assert_eq!(video_id(input), None, "{input}");
         }
     }
@@ -180,7 +216,11 @@ mod tests {
             language_code: lang.into(),
             kind: kind.map(Into::into),
         };
-        let tracks = [track("ar", "ar", None), track("en", "en", None), track("asr", "en", Some("asr"))];
+        let tracks = [
+            track("ar", "ar", None),
+            track("en", "en", None),
+            track("asr", "en", Some("asr")),
+        ];
         let chosen = |tracks: &[Track]| choose(tracks).map(|t| t.base_url.clone());
         assert_eq!(chosen(&tracks).as_deref(), Some("en"));
         assert_eq!(chosen(&tracks[2..]).as_deref(), Some("asr"));

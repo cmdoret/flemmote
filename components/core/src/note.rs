@@ -30,11 +30,26 @@ impl FromStr for Format {
 }
 
 /// Renders `reply` in `format`, keeping only points that fall inside the video, snapped and in order.
-pub(crate) fn render(meta: &Meta, transcript: &Transcript, reply: &Reply, format: Format) -> String {
-    let mut points: Vec<(u32, String)> =
-        reply.points.iter().filter_map(|p| Some((transcript.snap(p.t)?, one_line(&p.text)))).collect();
+pub(crate) fn render(
+    meta: &Meta,
+    transcript: &Transcript,
+    reply: &Reply,
+    format: Format,
+) -> String {
+    let mut points: Vec<(u32, String)> = reply
+        .points
+        .iter()
+        .filter_map(|p| Some((transcript.snap(p.t)?, one_line(&p.text))))
+        .collect();
     points.sort_by_key(|&(t, _)| t);
-    Note { meta, summary: one_line(&reply.summary), points, tags: &reply.tags, format }.to_string()
+    Note {
+        meta,
+        summary: one_line(&reply.summary),
+        points,
+        tags: &reply.tags,
+        format,
+    }
+    .to_string()
 }
 
 /// A reply checked against the transcript.
@@ -49,7 +64,13 @@ struct Note<'a> {
 
 impl fmt::Display for Note<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let Self { meta, summary, points, tags, format } = self;
+        let Self {
+            meta,
+            summary,
+            points,
+            tags,
+            format,
+        } = self;
         let url = format!("https://www.youtube.com/watch?v={}", meta.id);
         match format {
             Format::Markdown => {
@@ -62,7 +83,12 @@ impl fmt::Display for Note<'_> {
                     Value::from(*tags),
                 )?;
                 for (t, text) in points {
-                    writeln!(f, "- [{}](https://youtu.be/{}?t={t}) {text}", clock(*t), meta.id)?;
+                    writeln!(
+                        f,
+                        "- [{}](https://youtu.be/{}?t={t}) {text}",
+                        clock(*t),
+                        meta.id
+                    )?;
                 }
             }
             Format::Logseq => {
@@ -91,7 +117,11 @@ fn yaml(s: &str) -> String {
 /// `MM:SS`, or `H:MM:SS` from one hour on.
 fn clock(secs: u32) -> String {
     let (h, m, s) = (secs / 3600, secs / 60 % 60, secs % 60);
-    if h > 0 { format!("{h}:{m:02}:{s:02}") } else { format!("{m:02}:{s:02}") }
+    if h > 0 {
+        format!("{h}:{m:02}:{s:02}")
+    } else {
+        format!("{m:02}:{s:02}")
+    }
 }
 
 #[cfg(test)]

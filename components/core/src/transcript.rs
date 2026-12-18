@@ -34,7 +34,10 @@ struct Seg {
 
 impl From<Event> for Cue {
     fn from(event: Event) -> Self {
-        Self { start: event.t_start_ms / 1000.0, text: event.segs.into_iter().map(|seg| seg.utf8).collect() }
+        Self {
+            start: event.t_start_ms / 1000.0,
+            text: event.segs.into_iter().map(|seg| seg.utf8).collect(),
+        }
     }
 }
 
@@ -70,7 +73,10 @@ impl Transcript {
                     clippy::cast_sign_loss,
                     reason = "truncating to whole seconds is intended; the cast saturates on out-of-range input"
                 )]
-                _ => segments.push(Segment { start: cue.start as u32, text }),
+                _ => segments.push(Segment {
+                    start: cue.start as u32,
+                    text,
+                }),
             }
         }
         Self(segments)
@@ -107,7 +113,10 @@ mod tests {
     use super::*;
 
     fn transcript() -> Transcript {
-        let cue = |start, text: &str| Cue { start, text: text.into() };
+        let cue = |start, text: &str| Cue {
+            start,
+            text: text.into(),
+        };
         // Out of order on purpose: cues are sorted before merging.
         Transcript::from_cues(vec![
             cue(25.0, "d"),
@@ -120,14 +129,22 @@ mod tests {
 
     #[test]
     fn merges_cues_into_windows() {
-        assert_eq!(transcript().to_string(), "[t=0] a b c\n[t=25] d\n[t=83] e\n");
+        assert_eq!(
+            transcript().to_string(),
+            "[t=0] a b c\n[t=25] d\n[t=83] e\n"
+        );
     }
 
     #[test]
     fn snaps_to_segment_start_within_video() {
         let t = transcript();
-        let snapped: Vec<_> = [0.0, 24.9, 30.0, 102.9, 103.0, -1.0, f64::NAN].map(|s| t.snap(s)).into();
-        assert_eq!(snapped, [Some(0), Some(0), Some(25), Some(83), None, None, None]);
+        let snapped: Vec<_> = [0.0, 24.9, 30.0, 102.9, 103.0, -1.0, f64::NAN]
+            .map(|s| t.snap(s))
+            .into();
+        assert_eq!(
+            snapped,
+            [Some(0), Some(0), Some(25), Some(83), None, None, None]
+        );
         assert_eq!(Transcript(vec![]).snap(0.0), None);
     }
 }

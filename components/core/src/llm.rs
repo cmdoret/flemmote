@@ -70,7 +70,11 @@ pub(crate) fn prompt(meta: &Meta, transcript: &Transcript) -> Prompt {
         "Title: {}\nChannel: {}\nDescription: {description}\n\nTranscript:\n{transcript}",
         meta.title, meta.channel
     );
-    Prompt { system: SYSTEM_PROMPT, user, schema }
+    Prompt {
+        system: SYSTEM_PROMPT,
+        user,
+        schema,
+    }
 }
 
 /// Chat-completions request body for `prompt`, with its schema as the response format.
@@ -109,7 +113,10 @@ pub(crate) fn parse_reply(content: &str) -> Result<Reply, Error> {
         (Some(open), Some(close)) if open < close => &content[open..=close],
         _ => content,
     };
-    serde_json::from_str(json).map_err(|cause| Error::Note { content: content.to_owned(), cause })
+    serde_json::from_str(json).map_err(|cause| Error::Note {
+        content: content.to_owned(),
+        cause,
+    })
 }
 
 #[cfg(test)]
@@ -125,26 +132,45 @@ mod tests {
             published: String::new(),
             description: "d".repeat(DESCRIPTION_CHARS + 1),
         };
-        let body: Value =
-            serde_json::from_str(&request(&prompt(&meta, &Transcript::from_cues(vec![])), "m", None)).unwrap();
+        let body: Value = serde_json::from_str(&request(
+            &prompt(&meta, &Transcript::from_cues(vec![])),
+            "m",
+            None,
+        ))
+        .unwrap();
         assert_eq!(body["model"], "m");
         assert!(body.get("reasoning_effort").is_none());
         let user = body["messages"][1]["content"].as_str().unwrap();
-        assert!(user.contains(&format!("Description: {}\n", "d".repeat(DESCRIPTION_CHARS))), "{user}");
+        assert!(
+            user.contains(&format!("Description: {}\n", "d".repeat(DESCRIPTION_CHARS))),
+            "{user}"
+        );
     }
 
     #[test]
     fn parses_fenced_reply_with_float_timestamps() {
-        let reply = parse_reply("```json\n{\"summary\":\"S\",\"points\":[{\"t\":83.0,\"text\":\"p\"}]}\n```").unwrap();
-        assert_eq!((reply.summary.as_str(), reply.points[0].t, reply.tags.len()), ("S", 83.0, 0));
+        let reply = parse_reply(
+            "```json\n{\"summary\":\"S\",\"points\":[{\"t\":83.0,\"text\":\"p\"}]}\n```",
+        )
+        .unwrap();
+        assert_eq!(
+            (reply.summary.as_str(), reply.points[0].t, reply.tags.len()),
+            ("S", 83.0, 0)
+        );
     }
 
     #[test]
     fn rejects_bad_replies_without_panicking() {
-        assert!(matches!(content(r#"{"error": {"message": "quota"}}"#), Err(Error::Response(_))));
+        assert!(matches!(
+            content(r#"{"error": {"message": "quota"}}"#),
+            Err(Error::Response(_))
+        ));
         assert!(matches!(content("<html>"), Err(Error::Response(_))));
         for content in ["} sorry, no JSON {", "no JSON", r#"{"summary": "S"}"#] {
-            assert!(matches!(parse_reply(content), Err(Error::Note { .. })), "{content}");
+            assert!(
+                matches!(parse_reply(content), Err(Error::Note { .. })),
+                "{content}"
+            );
         }
     }
 }

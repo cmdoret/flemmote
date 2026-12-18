@@ -11,7 +11,7 @@ excludes = ["*/package-lock.json", "tools/configs/biome.json"]
 command = "nixfmt"
 includes = ["*.nix"]
 
-# rustfmt.toml sets the style; the edition is Cargo.toml's, which only cargo fmt reads.
+# rustfmt's default style. The edition is Cargo.toml's, which only cargo fmt reads.
 [formatter.rustfmt]
 command = "rustfmt"
 options = ["--edition", "2024"]
