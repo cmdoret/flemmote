@@ -3,7 +3,10 @@
 #![forbid(unsafe_code)]
 
 mod model;
+mod trace;
 mod youtube;
+
+use std::path::PathBuf;
 
 use anyhow::{Context, Result};
 use clap::Parser;
@@ -25,6 +28,10 @@ struct Args {
     /// The model's image and audio encoder, a file next to it. The default model needs one.
     #[arg(long)]
     projector: Option<String>,
+    /// Appends the prompt and the model's reply to this JSONL file, for troubleshooting or
+    /// fine-tuning.
+    #[arg(long, value_name = "FILE")]
+    trace: Option<PathBuf>,
 }
 
 #[tokio::main]
@@ -43,7 +50,11 @@ async fn main() -> Result<()> {
 
     let id = youtube::video_id(&args.video).context("not a YouTube video URL or ID")?;
     let video = Video::parse(&youtube::page(&id).await?)?;
-    let content = model::complete(video.prompt(), &args.model, args.projector.as_deref()).await?;
-    print!("{}", video.note(&content, args.format)?);
+    let prompt = video.prompt();
+    let completion = model::complete(&prompt, &args.model, args.projector.as_deref()).await?;
+    if let Some(path) = &args.trace {
+        trace::append(path, &id, &args.model, &prompt, &completion)?;
+    }
+    print!("{}", video.note(&completion.into_content()?, args.format)?);
     Ok(())
 }

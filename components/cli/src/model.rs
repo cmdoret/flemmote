@@ -1,10 +1,10 @@
 //! The local model that writes the note, run in-process by mistral.rs.
 
 use std::io::{IsTerminal, stderr};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
-use mistralrs::{Constraint, GgufModelBuilder, RequestBuilder, Response, TextMessageRole};
+use mistralrs::{Constraint, GgufModelBuilder, RequestBuilder, Response, TextMessageRole, Usage};
 use tldw_nugget::Prompt;
 use tracing::info;
 
@@ -25,12 +25,31 @@ fn locate<'a>(
     Some((repo, file, projector))
 }
 
+/// A model's reply, and how it went.
+pub(crate) struct Completion {
+    pub(crate) content: String,
+    /// Why the model stopped: `stop`, or `length` at the token cap.
+    pub(crate) finish: Option<String>,
+    pub(crate) usage: Option<Usage>,
+    pub(crate) elapsed: Duration,
+}
+
+impl Completion {
+    /// The reply, if the model finished it.
+    pub(crate) fn into_content(self) -> Result<String> {
+        if self.finish.as_deref() == Some("length") {
+            bail!("the model wrote {MAX_TOKENS_OUT} tokens without finishing the note");
+        }
+        Ok(self.content)
+    }
+}
+
 /// The reply of `model` (`<repo>/<file>`, with its `projector` file if any) to `prompt`.
 pub(crate) async fn complete(
-    prompt: Prompt,
+    prompt: &Prompt,
     model: &str,
     projector: Option<&str>,
-) -> Result<String> {
+) -> Result<Completion> {
     let (repo, file, projector) =
         locate(model, projector).context("the model must be given as <repo>/<file>")?;
     info!("Loading model: {model}");
@@ -43,12 +62,12 @@ pub(crate) async fn complete(
     // About 4 characters per token, as the extension estimates.
     info!("Summarizing: ~{} tokens in", prompt.user.len() / 4);
     let request = RequestBuilder::new()
-        .set_constraint(Constraint::JsonSchema(prompt.schema))
+        .set_constraint(Constraint::JsonSchema(prompt.schema.clone()))
         .set_sampler_temperature(0.0)
         .set_sampler_max_len(MAX_TOKENS_OUT)
         .enable_thinking(false)
         .add_message(TextMessageRole::System, prompt.system)
-        .add_message(TextMessageRole::User, prompt.user);
+        .add_message(TextMessageRole::User, &prompt.user);
     let start = Instant::now();
     let mut stream = model.stream_chat_request(request).await?;
 
@@ -77,18 +96,19 @@ pub(crate) async fn complete(
     if live {
         eprintln!();
     }
-    if let Some(usage) = usage {
+    let elapsed = start.elapsed();
+    if let Some(usage) = &usage {
         info!(
-            "Summarized: {} tokens in, {} out, in {:.0?}",
-            usage.prompt_tokens,
-            usage.completion_tokens,
-            start.elapsed()
+            "Summarized: {} tokens in, {} out, in {elapsed:.0?}",
+            usage.prompt_tokens, usage.completion_tokens
         );
     }
-    if finish.as_deref() == Some("length") {
-        bail!("the model wrote {MAX_TOKENS_OUT} tokens without finishing the note");
-    }
-    Ok(content)
+    Ok(Completion {
+        content,
+        finish,
+        usage,
+        elapsed,
+    })
 }
 
 #[cfg(test)]
