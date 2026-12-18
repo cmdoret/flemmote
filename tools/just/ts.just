@@ -19,9 +19,18 @@ lint *args:
 
 # Build the extension into .output/extension. tsc checks it against the bindings: rust::build first.
 build: npm-ci
-  @"{{nu_log}}" info "Building panel..."
-  cd "{{ext_dir}}" && npx tsc
-  cd "{{ext_dir}}/src" && cp manifest.json panel.html background.js "{{out_dir}}/"
+  #!/usr/bin/env nu
+  source {{nu_log}}
+  cd "{{ext_dir}}"
+
+  log info "Building panel..."
+  (
+    ^npx tsc;
+    glob 'src/{manifest.json,panel.html,background.js}' 
+    | each { cp $in "{{out_dir}}/" }
+  )
+
+  {extension: ("{{out_dir}}" | path relative-to {{root_dir}})} | print
 
 # Update the npm dependencies within their version ranges
 update:
@@ -31,4 +40,4 @@ update:
 # Install the npm dependencies, if the lock changed since
 [private]
 npm-ci:
-  cd "{{ext_dir}}" && { [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci; }
+  @cd "{{ext_dir}}" && { [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci; }
