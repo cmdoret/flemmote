@@ -26,6 +26,8 @@ git clone https://github.com/cmdoret/flemmote && cd flemmote
 
 ## Browser extension
 
+![Browser Demo GIF](docs/assets/flemmote-demo.gif)
+
 ```sh
 nix develop --command just build
 ```
