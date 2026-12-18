@@ -46,6 +46,7 @@ struct Meta {
 
 /// A captioned video, parsed once per summary.
 #[wasm_bindgen]
+#[derive(Debug)]
 pub struct Video {
     meta: Meta,
     transcript: Transcript,
@@ -116,7 +117,7 @@ impl Video {
     ///
     /// # Errors
     ///
-    /// Throws on a response without a message, or if [`Video::note`] fails.
+    /// Throws on an unknown format, a response without a message, or if [`Video::note`] fails.
     pub fn render(&self, response: &str, format: &str) -> Result<String, JsError> {
         Ok(self.note(&llm::content(response)?, format.parse()?)?)
     }
