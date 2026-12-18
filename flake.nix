@@ -1,7 +1,7 @@
 {
   description = "flemmote: minimal, timestamped notes from YouTube videos";
 
-  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
   # The outputs: their recipes are in ./tools/nix.
   outputs =
