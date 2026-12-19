@@ -77,6 +77,7 @@ Its first build downloads the CUDA toolkit and compiles the GPU kernels for your
 
 ## Browser extension
 
+Download `flemmote-extension.zip` from the [latest release](https://github.com/cmdoret/flemmote/releases/latest) and unzip it, or build it from source:
 
 > [!NOTE]
 > This repo uses [Nix](https://nixos.org/download) for the development environment.
@@ -86,8 +87,8 @@ git clone https://github.com/cmdoret/flemmote && cd flemmote
 nix develop --command just build
 ```
 
-- **Chrome:** open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked*, and select `.output/extension/`.
-- **Firefox:** open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on…*, and select `.output/extension/manifest.json`. Firefox removes it when it restarts.
+- **Chrome:** open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked*, and select the unzipped folder, or `.output/extension/` from source.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on…*, and select its `manifest.json`. Firefox removes it when it restarts.
 
 The toolbar icon opens the panel: set your LLM in *Settings*, then open a video and click *Summarise this video*.
 
