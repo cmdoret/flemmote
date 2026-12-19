@@ -36,25 +36,28 @@ In Chrome or Chromium, open `chrome://extensions`, turn on *Developer mode*, cli
 The toolbar icon opens the side panel: set your LLM in *Settings*, then open a video and click _summarize_.
 
 Any OpenAI-compatible LLM works (e.g. Ollama, llama.cpp, OpenRouter, Anthropic).
-Ollama needs two environment variables, or it rejects the extension and truncates long transcripts:
+Ollama needs two environment variables to work properly:
 
 ```sh
 OLLAMA_ORIGINS='chrome-extension://*' OLLAMA_CONTEXT_LENGTH=32768 ollama serve
 ```
 
-With a thinking model, disable thinking in *Settings* to speed up the summarization (at the cost of quality).
-
 ## Command line
 
-`flem` is a single binary that fetches the captions and runs Gemma 4 E2B on your machine (using mistral.rs).
-Download it from the [releases](https://github.com/cmdoret/flemmote/releases) (Linux x86_64 and aarch64, macOS aarch64), or build it:
+`flem` is a single binary that fetches the captions and builds a timestamped summary fully locally on your machine.
+It runs a small model (by default gemma4:e2b) using mistral.rs.
+
+[Binary releases](https://github.com/cmdoret/flemmote/releases) available for Linux and macOS.
+
+![CLI Demo GIF](docs/assets/flem-cli-demo.gif)
+
 
 ```sh
 flem https://youtu.be/aircAruvnKk > note.md
-nix develop --command just rust::run https://youtu.be/aircAruvnKk > note.md   # from source
+nix develop --command just rust::run https://www.youtube.com/watch?v=dQw4w9WgXcQ > note.md   # from source
 ```
 
-`--model <repo>/<file.gguf>` runs another GGUF model, and `--help` lists every option.
+Specify `--model <repo>/<file.gguf>` to use a different model.
 
 > [!WARNING]
 > The first run downloads the model (4 GB).
