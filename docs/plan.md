@@ -2,10 +2,10 @@
 
 ## 1. Validate v1 on real YouTube
 
-- [ ] Caption grab: check which path works (direct `baseUrl` or the CC-toggle fallback) on manual and auto-caption videos.
-- [ ] One local model (Ollama) and one cloud endpoint, end to end.
-- [ ] Timestamps: deep links open at the right moment in Obsidian, and `{{youtube-timestamp}}` seeks in Logseq.
-- [ ] Video ≥1.5 h with a local model: the last point lands near the end (catches silent context truncation).
+- [x] Caption grab: check which path works (direct `baseUrl` or the CC-toggle fallback) on manual and auto-caption videos.
+- [x] One local model (Ollama) and one cloud endpoint, end to end.
+- [x] Timestamps: deep links open at the right moment in Obsidian, and `{{youtube-timestamp}}` seeks in Logseq.
+- [ ] Video >1.5 h with a local model: the last point lands near the end (catches silent context truncation).
 - [ ] Tune `SYSTEM_PROMPT` and `WINDOW_SECS` on a few real videos.
 
 ## 2. v2: one binary, no server (`components/cli`)
@@ -13,7 +13,7 @@
 Everything in the Rust binary: no LLM server, no yt-dlp, no ffmpeg.
 
 - [x] `flem <video> [--format]`: captions from YouTube's player API, note from Gemma 4 E2B run by mistral.rs.
-- [ ] Validate on real videos: speed on CPU, note quality, a video ≥1 h.
+- [x] Validate on real videos: speed on CPU, note quality, a video ≥1 h.
 - [ ] Nix package, so `nix run github:cmdoret/flemmote -- <url>` works.
 - [ ] `--native-host` and `install-host`: the extension asks the binary instead of an LLM server, in Chrome and Firefox (native messaging).
 - [ ] No captions: audio → 16 kHz mono (symphonia, rubato) → local ASR (whisper-rs, candle's Whisper, or Gemma 4's audio input on 20 s windows) → cues.
