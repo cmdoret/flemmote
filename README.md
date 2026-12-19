@@ -1,7 +1,20 @@
 ![# flemmote](docs/assets/logo/flemmote-lockup-light.svg)
 
 Turns a YouTube video into a short note for Obsidian or Logseq, listing key points with timestamps.
-For example:
+
+---
+
+```mermaid
+flowchart LR
+    V[YouTube video] --> E[Chrome extension] --> S["OpenAI-compatible endpoint"] --> N[Note]
+    V --> C[flem command] --> M["Built-in local model"] --> N
+```
+
+[Chrome extension](#browser-extension) | [flem command](#command-line)
+--|--
+![Browser Demo GIF](docs/assets/flemmote-demo.gif) | ![CLI Demo GIF](docs/assets/flem-cli-demo.gif)
+
+👨‍🍳 Example output:
 
 ```markdown
 ---
@@ -31,25 +44,33 @@ tags: ["korean food","stew","kimchi"]
 - [10:56](https://youtu.be/rJgb92JWMCE?t=656) Recipe serves four people.
 ```
 
-It reads the video's captions, so a model never makes up a timestamp. Use it in two ways:
+## Command line
 
-```mermaid
-flowchart LR
-    V[YouTube video] --> E[Chrome extension] --> S["OpenAI-compatible endpoint"] --> N[Note]
-    V --> C[flem command] --> M["Built-in local model"] --> N
-```
+`flem` is a single binary that fetches the captions and builds a timestamped summary fully locally on your machine.
+It runs a small model (by default gemma4:e2b) using mistral.rs.
 
-Both are built with [Nix](https://nixos.org/download):
+[Binary releases](https://github.com/cmdoret/flemmote/releases) available for Linux and macOS.
 
 ```sh
-git clone https://github.com/cmdoret/flemmote && cd flemmote
+flem https://youtu.be/aircAruvnKk > note.md
+nix develop --command just rust::run https://www.youtube.com/watch?v=dQw4w9WgXcQ > note.md   # from source
 ```
+
+Specify `--model <repo>/<file.gguf>` to use a different model.
+
+> [!WARNING]
+> The first run downloads the model (4 GB).
+> On an 8-core CPU, the first build takes about 15 minutes, and a 20-minute video 2 to 4 minutes.
+
 
 ## Browser extension
 
-![Browser Demo GIF](docs/assets/flemmote-demo.gif)
+
+> [!NOTE]
+> This repo uses [Nix](https://nixos.org/download) for the development environment.
 
 ```sh
+git clone https://github.com/cmdoret/flemmote && cd flemmote
 nix develop --command just build
 ```
 
@@ -63,29 +84,8 @@ Ollama needs two environment variables to work properly:
 OLLAMA_ORIGINS='chrome-extension://*' OLLAMA_CONTEXT_LENGTH=32768 ollama serve
 ```
 
-## Command line
-
-`flem` is a single binary that fetches the captions and builds a timestamped summary fully locally on your machine.
-It runs a small model (by default gemma4:e2b) using mistral.rs.
-
-[Binary releases](https://github.com/cmdoret/flemmote/releases) available for Linux and macOS.
-
-![CLI Demo GIF](docs/assets/flem-cli-demo.gif)
-
-
-```sh
-flem https://youtu.be/aircAruvnKk > note.md
-nix develop --command just rust::run https://www.youtube.com/watch?v=dQw4w9WgXcQ > note.md   # from source
-```
-
-Specify `--model <repo>/<file.gguf>` to use a different model.
-
-> [!WARNING]
-> The first run downloads the model (4 GB).
-> On an 8-core CPU, the first build takes about 15 minutes, and a 20-minute video 2 to 4 minutes.
 
 ## Docs
 
-- [Architecture](docs/architecture.md)
-- [Plan](docs/plan.md)
-- [Contributing](docs/contributing.md)
+[🏗️ Architecture](docs/architecture.md) | [ 👥 Contributing](docs/contributing.md)
+--|--
