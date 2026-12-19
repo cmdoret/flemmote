@@ -48,3 +48,15 @@ check-version tag:
 upload tag: (check-version tag) build
   @"{{nu_log}}" info "Uploading {{bin}} to release {{tag}}..."
   gh release upload "$1" "{{out_dir}}/{{bin}}" --clobber
+
+# Build the extension and zip it.
+extension:
+  just -f "{{root_dir}}/justfile" rust::wasm ts::build
+  mkdir -p "{{out_dir}}" && rm -f "{{zip}}"
+  cd "{{root_dir}}/.output/extension" && zip -qr "{{zip}}" . -x '*.d.ts'
+  @"{{nu_log}}" info "Release ready: {{zip}}"
+
+# Upload the extension to target GitHub release (needs gh auth)
+upload-extension tag: (check-version tag) extension
+  @"{{nu_log}}" info "Uploading the extension to release {{tag}}..."
+  gh release upload "$1" "{{zip}}" --clobber
