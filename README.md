@@ -1,13 +1,34 @@
 ![# flemmote](docs/assets/logo/flemmote-lockup-light.svg)
 
 Turns a YouTube video into a short note for Obsidian or Logseq, listing key points with timestamps.
+For example:
 
 ```markdown
-> Neural networks process input through layers of weighted sums and activation functions to recognize patterns.
+---
+title: "Kimchi Stew (Kimchi-jjigae: 김치찌개)"
+channel: "Maangchi"
+url: https://www.youtube.com/watch?v=rJgb92JWMCE
+published: ""
+tags: ["korean food","stew","kimchi"]
+---
 
-- [3:46](https://youtu.be/aircAruvnKk?t=226) Network has input layer (784 neurons) and output layer (10 neurons).
-- [11:15](https://youtu.be/aircAruvnKk?t=675) Bias is added to the weighted sum before activation.
-- [17:30](https://youtu.be/aircAruvnKk?t=1050) ReLU is often used instead of sigmoid for modern networks.
+![](https://www.youtube.com/watch?v=rJgb92JWMCE)
+
+> This video shows how to make Kimchi-jjigae, a popular, spicy Korean stew.
+
+- [0:00](https://youtu.be/rJgb92JWMCE?t=0) Kimchi-jjigae is a popular Korean side dish.
+- [0:43](https://youtu.be/rJgb92JWMCE?t=43) Use anchovy stock, chicken or beef broth if needed.
+- [1:44](https://youtu.be/rJgb92JWMCE?t=104) Use three thin green onions for garnish.
+- [3:16](https://youtu.be/rJgb92JWMCE?t=196) Use well-fermented, sour kimchi for best flavor.
+- [5:03](https://youtu.be/rJgb92JWMCE?t=303) Use 1/4 cup kimchi juice.
+- [5:25](https://youtu.be/rJgb92JWMCE?t=325) Use 1/2 cup pork belly or shoulder.
+- [6:36](https://youtu.be/rJgb92JWMCE?t=396) Cook kimchi for 20 minutes.
+- [6:56](https://youtu.be/rJgb92JWMCE?t=416) Add chili powder, salt, sugar, and sesame oil.
+- [7:39](https://youtu.be/rJgb92JWMCE?t=459) Use dried seaweed and thinly sliced radish.
+- [9:03](https://youtu.be/rJgb92JWMCE?t=543) Use half a block of tofu.
+- [9:28](https://youtu.be/rJgb92JWMCE?t=568) Soak tofu in water for a few days.
+- [10:13](https://youtu.be/rJgb92JWMCE?t=613) Add sautéed green onions.
+- [10:56](https://youtu.be/rJgb92JWMCE?t=656) Recipe serves four people.
 ```
 
 It reads the video's captions, so a model never makes up a timestamp. Use it in two ways:
