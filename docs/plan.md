@@ -15,7 +15,7 @@ Everything in the Rust binary: no LLM server, no yt-dlp, no ffmpeg.
 - [x] `flem <video> [--format]`: captions from YouTube's player API, note from Gemma 4 E2B run by mistral.rs.
 - [ ] Validate on real videos: speed on CPU, note quality, a video ≥1 h.
 - [ ] Nix package, so `nix run github:cmdoret/flemmote -- <url>` works.
-- [ ] `--native-host` and `install-host`: the extension asks the binary instead of an LLM server, in Chrome and Firefox (native messaging; with the Firefox build: `sidebar_action`, `background.scripts`).
+- [ ] `--native-host` and `install-host`: the extension asks the binary instead of an LLM server, in Chrome and Firefox (native messaging).
 - [ ] No captions: audio → 16 kHz mono (symphonia, rubato) → local ASR (whisper-rs, candle's Whisper, or Gemma 4's audio input on 20 s windows) → cues.
   - Downloading the audio is the hard part: YouTube's stream URLs need its JS challenges solved.
 

@@ -19,8 +19,8 @@ Code lives in `components/<name>/`, instead of `src/`:
   the CLI. `Video` in `src/lib.rs` is its whole API.
 - `components/cli/`: the `flem` binary. `src/youtube.rs` fetches the captions,
   `src/model.rs` runs the model with mistral.rs.
-- `components/extension/`: the Chrome MV3 extension. `src/panel.ts` is the side panel,
-  `src/manifest.json` its permissions.
+- `components/extension/`: the MV3 extension, for Chrome and Firefox. `src/panel.ts` is the
+  panel, `src/manifest.json` its permissions.
 
 `just build` writes the loadable extension to `.output/extension/`; `just rust::run <url>`
 runs the CLI. Nix dev shells are in `flake.nix` and `tools/nix/`.

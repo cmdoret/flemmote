@@ -5,7 +5,7 @@ nu_log := root_dir / "tools/nu/log.nu"
 # Manage the Rust crates.
 [group("modules")]
 mod rust 'tools/just/rust.just'
-# Manage the chrome extension.
+# Manage the browser extension.
 [group("modules")]
 mod ts 'tools/just/ts.just'
 # Manage nix outputs.

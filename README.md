@@ -8,11 +8,11 @@ Turns a YouTube video into a short note for Obsidian or Logseq, listing key poin
 
 ```mermaid
 flowchart LR
-    V[YouTube video] --> E[Chrome extension] --> S["OpenAI-compatible endpoint"] --> N[Note]
+    V[YouTube video] --> E[Browser extension] --> S["OpenAI-compatible endpoint"] --> N[Note]
     V --> C[flem command] --> M["Built-in local model"] --> N
 ```
 
-[Chrome extension](#browser-extension) | [flem command](#command-line)
+[Browser extension](#browser-extension) | [flem command](#command-line)
 --|--
 ![Browser Demo GIF](docs/assets/flemmote-demo.gif) | ![CLI Demo GIF](docs/assets/flem-cli-demo.gif)
 
@@ -86,14 +86,16 @@ git clone https://github.com/cmdoret/flemmote && cd flemmote
 nix develop --command just build
 ```
 
-In Chrome or Chromium, open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked*, and select `.output/extension/`.
-The toolbar icon opens the side panel: set your LLM in *Settings*, then open a video and click *Summarise this video*.
+- **Chrome:** open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked*, and select `.output/extension/`.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on…*, and select `.output/extension/manifest.json`. Firefox removes it when it restarts.
+
+The toolbar icon opens the panel: set your LLM in *Settings*, then open a video and click *Summarise this video*.
 
 Any OpenAI-compatible LLM works (e.g. Ollama, llama.cpp, OpenRouter, Anthropic).
 Ollama needs two environment variables to work properly:
 
 ```sh
-OLLAMA_ORIGINS='chrome-extension://*' OLLAMA_CONTEXT_LENGTH=32768 ollama serve
+OLLAMA_ORIGINS='chrome-extension://*,moz-extension://*' OLLAMA_CONTEXT_LENGTH=32768 ollama serve
 ```
 
 
