@@ -2,6 +2,8 @@
 
 Turns a YouTube video into a short note for Obsidian or Logseq, listing key points with timestamps.
 
+<sub>**flem·mote** /flɛ.mɔt/ · *flemme* (French for "can't be bothered") + *note*</sub>
+
 ---
 
 ```mermaid
