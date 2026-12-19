@@ -1,4 +1,5 @@
-# The dev shells: `ci` has what CI runs, `default` adds the git hooks.
+# The dev shells: `ci` has what CI runs, `default` adds the git hooks, and `cuda` adds CUDA to build
+# the CLI for NVIDIA GPUs.
 { pkgs }:
 let
   baseTools = with pkgs; [
@@ -20,11 +21,26 @@ let
     prek
     vendir
   ];
+
+  cudaPackages =
+    (import pkgs.path {
+      inherit (pkgs.stdenv.hostPlatform) system;
+      config.allowUnfree = true;
+    }).cudaPackages;
 in
 {
   ci = pkgs.mkShell { packages = baseTools; };
 
   default = pkgs.mkShell {
     packages = baseTools ++ devTools;
+  };
+}
+// pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+
+  cuda = pkgs.mkShell {
+    packages = baseTools ++ devTools ++ [ cudaPackages.cudatoolkit ];
+    CUDA_HOME = cudaPackages.cudatoolkit; # cudarc links the CUDA libraries from there
+    NVCC_CCBIN = "${cudaPackages.backendStdenv.cc}/bin"; # a gcc that nvcc supports
+    LD_LIBRARY_PATH = "/run/opengl-driver/lib"; # the driver's libcuda
   };
 }
