@@ -1,6 +1,6 @@
 # Plan
 
-## 1. Validate v1 on real YouTube (not tested yet)
+## 1. Validate v1 on real YouTube
 
 - [ ] Caption grab: check which path works (direct `baseUrl` or the CC-toggle fallback) on manual and auto-caption videos.
 - [ ] One local model (Ollama) and one cloud endpoint, end to end.

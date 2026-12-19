@@ -87,7 +87,7 @@ nix develop --command just build
 ```
 
 In Chrome or Chromium, open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked*, and select `.output/extension/`.
-The toolbar icon opens the side panel: set your LLM in *Settings*, then open a video and click _summarize_.
+The toolbar icon opens the side panel: set your LLM in *Settings*, then open a video and click *Summarise this video*.
 
 Any OpenAI-compatible LLM works (e.g. Ollama, llama.cpp, OpenRouter, Anthropic).
 Ollama needs two environment variables to work properly:

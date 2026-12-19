@@ -2,19 +2,19 @@ set positional-arguments
 root_dir := justfile_directory()
 nu_log := root_dir / "tools/nu/log.nu"
 
-# Manage the WASM core: components/core
+# Manage the Rust crates.
 [group("modules")]
 mod rust 'tools/just/rust.just'
-# Manage the extension: components/extension
+# Manage the chrome extension.
 [group("modules")]
 mod ts 'tools/just/ts.just'
-# Manage nix outputs
+# Manage nix outputs.
 [group("modules")]
 mod nix 'tools/just/nix.just'
-# Manage release binaries
+# Manage release binaries.
 [group("modules")]
 mod release 'tools/just/release.just'
-# Manage agent guidelines and skills
+# Manage agent guidelines and skills.
 [group("modules")]
 mod agents 'tools/just/agents.just'
 

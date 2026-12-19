@@ -4,9 +4,9 @@ The Rust core turns captions into a prompt, and the model's reply into a note. T
 
 ```mermaid
 flowchart LR
-    E["Extension<br/>captions from the YouTube page"] --> V
-    C["CLI<br/>captions from YouTube's player API"] --> V
-    V["Video::parse<br/>captions into ~20 s segments"] --> P["Video::prompt<br/>[t=S] transcript, JSON schema"]
+    E["Extension<br/>captions from the YouTube page"] -->|Video::parse| V
+    C["CLI<br/>captions from YouTube's player API"] -->|Video::from_json3| V
+    V["Video<br/>captions into ~20 s segments"] --> P["Video::prompt<br/>[t=S] transcript, JSON schema"]
     P --> L["LLM<br/>extension: any OpenAI-compatible server<br/>CLI: in-process, mistral.rs"]
     L --> N["Video::note<br/>timestamps snapped to segments"]
 ```
@@ -15,13 +15,14 @@ flowchart LR
 
 | File | Role |
 |---|---|
-| `components/core/src/lib.rs` | `Video`: `parse`, `prompt` and `note`. Its JS methods wrap them. |
+| `components/core/src/lib.rs` | `Video`, `prompt` and `note` wrapped by its JS methods. |
 | `components/core/src/transcript.rs` | Caption events into ~20 s segments, and timestamp snapping. |
 | `components/core/src/llm.rs` | System prompt, JSON schema, chat-completions request and reply. |
 | `components/core/src/note.rs` | Markdown, Logseq and JSON renderers. The panel shows the JSON. |
 | `components/extension/src/panel.ts` | Caption grab, LLM call, UI and settings. |
 | `components/cli/src/youtube.rs` | Captions and metadata from YouTube's player API. |
 | `components/cli/src/model.rs` | The local model, run by mistral.rs. |
+| `components/cli/src/trace.rs` | `--trace`: the prompt and the reply, appended to a JSONL file. |
 
 ## Key choices
 

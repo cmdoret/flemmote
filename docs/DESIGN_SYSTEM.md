@@ -185,7 +185,7 @@ The signature component. Clicking it seeks the video to that moment.
 
 - `mono` text in `--fm-link` on `--fm-timestamp-bg`, radius `sm`, padding `2px 6px`.
 - Format: `m:ss` under an hour and `h:mm:ss` from an hour up. Never pad the minutes (`4:12`, not `04:12`).
-- It's a real `<button>`, labelled e.g. `aria-label="Jump to 4 minutes 12 seconds"`.
+- It's a real `<button>`, labelled e.g. `aria-label="Jump to 4:12"`.
 - Hover: fill shifts to `peri` and text to `ink`.
 
 ### 8.3 Note row
