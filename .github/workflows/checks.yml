@@ -21,6 +21,13 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@v31
 
+      # The compiler comes from Nix, so flake.lock is part of the key.
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> .output/target"
+          key: ${{ hashFiles('flake.lock') }}
+
       # Only fail and print the diff
       - name: Check formatting
         run: |
