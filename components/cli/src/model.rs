@@ -54,7 +54,8 @@ pub(crate) async fn complete(
         locate(model, projector).context("the model must be given as <repo>/<file>")?;
     let device = if cfg!(feature = "cuda") { "GPU" } else { "CPU" };
     info!("Loading model on the {device}: {model}");
-    let mut builder = GgufModelBuilder::new(repo, vec![file]);
+    // One request at a time: the default of 32 reserves GPU memory for 32 of them.
+    let mut builder = GgufModelBuilder::new(repo, vec![file]).with_max_num_seqs(1);
     if let Some(projector) = projector {
         builder = builder.with_mmproj_files(vec![projector]);
     }
