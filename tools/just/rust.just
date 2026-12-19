@@ -22,17 +22,23 @@ lint *args:
   @"{{nu_log}}" info "Linting rust code..."
   @cd "{{root_dir}}" && cargo clippy --workspace --all-targets "$@" -- -D warnings
 
-# Build the WASM core, its bindings and the CLI
-build:
+# Build the WASM core and its bindings
+wasm:
   #!/usr/bin/env nu
   cd "{{root_dir}}"
   source {{nu_log}}
-  
+
   log info "Building wasm core... "
   ^cargo build -p flemmote --profile wasm --target wasm32-unknown-unknown
 
   log info "Building wasm bindings..."
   ^wasm-bindgen --target web --out-dir "{{out_dir}}/extension/pkg" "{{wasm}}"
+
+# Build the WASM core, its bindings and the CLI
+build: wasm
+  #!/usr/bin/env nu
+  cd "{{root_dir}}"
+  source {{nu_log}}
 
   log info "Building cli..."
   ^cargo build -p flemmote-cli
