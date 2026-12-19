@@ -43,6 +43,8 @@ in
     packages = baseTools ++ devTools ++ [ cudaPackages.cudatoolkit ];
     CUDA_HOME = cudaPackages.cudatoolkit; # cudarc links the CUDA libraries from there
     NVCC_CCBIN = "${cudaPackages.backendStdenv.cc}/bin"; # a gcc that nvcc supports
-    LD_LIBRARY_PATH = "/run/opengl-driver/lib"; # the driver's libcuda
+    LD_LIBRARY_PATH = "${pkgs.addDriverRunpath.driverLink}/lib"; # the driver's libcuda, for cargo run
+    # Built binaries look for the driver's libcuda before the toolkit's stub, also outside this shell.
+    RUSTFLAGS = "-C link-arg=-Wl,-rpath,${pkgs.addDriverRunpath.driverLink}/lib";
   };
 }
