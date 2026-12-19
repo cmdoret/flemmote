@@ -23,11 +23,12 @@ let
     vendir
   ];
 
+  # Pinned to the newest CUDA that cudarc (through candle) supports: it refuses newer ones.
   cudaPackages =
     (import pkgs.path {
       inherit (pkgs.stdenv.hostPlatform) system;
       config.allowUnfree = true;
-    }).cudaPackages;
+    }).cudaPackages_13_4;
 in
 {
   ci = pkgs.mkShell { packages = baseTools; };
