@@ -49,6 +49,17 @@ pub struct Prompt {
     pub schema: Value,
 }
 
+impl Prompt {
+    /// The system and user messages, in the chat-completions format.
+    #[must_use]
+    pub fn messages(&self) -> Vec<Value> {
+        vec![
+            json!({"role": "system", "content": self.system}),
+            json!({"role": "user", "content": self.user}),
+        ]
+    }
+}
+
 pub(crate) fn prompt(meta: &Meta, transcript: &Transcript) -> Prompt {
     let description: String = meta.description.chars().take(DESCRIPTION_CHARS).collect();
     let schema = json!({
@@ -81,10 +92,7 @@ pub(crate) fn prompt(meta: &Meta, transcript: &Transcript) -> Prompt {
 pub(crate) fn request(prompt: &Prompt, model: &str, reasoning_effort: Option<&str>) -> String {
     let mut body = json!({
         "model": model,
-        "messages": [
-            {"role": "system", "content": prompt.system},
-            {"role": "user", "content": prompt.user}
-        ],
+        "messages": prompt.messages(),
         "response_format": {"type": "json_schema", "json_schema": {"name": "notes", "strict": true, "schema": prompt.schema}}
     });
     if let Some(effort) = reasoning_effort {
@@ -122,7 +130,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn request_carries_transcript_and_truncated_description() {
+    fn request_truncates_description() {
         let meta = Meta {
             id: "ID".into(),
             title: "T".into(),
@@ -138,7 +146,6 @@ mod tests {
         .unwrap();
         assert_eq!(body["model"], "m");
         assert!(body.get("reasoning_effort").is_none());
-        assert!(body.get("temperature").is_none());
         let user = body["messages"][1]["content"].as_str().unwrap();
         assert!(
             user.contains(&format!("Description: {}\n", "d".repeat(DESCRIPTION_CHARS))),

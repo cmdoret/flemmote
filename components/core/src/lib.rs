@@ -13,7 +13,7 @@ use serde::Deserialize;
 use wasm_bindgen::prelude::*;
 
 pub use crate::llm::Prompt;
-pub use crate::note::Format;
+pub use crate::note::{Format, clock};
 use crate::transcript::{Cue, Transcript};
 
 /// Why a note could not be produced.
@@ -34,14 +34,15 @@ pub enum Error {
     },
 }
 
-/// Video metadata read from the watch page.
+/// Video metadata, as YouTube gives it.
 #[derive(Debug, Deserialize)]
-struct Meta {
-    id: String,
-    title: String,
-    channel: String,
-    published: String,
-    description: String,
+pub struct Meta {
+    pub id: String,
+    pub title: String,
+    pub channel: String,
+    /// `YYYY-MM-DD`, or empty if unknown.
+    pub published: String,
+    pub description: String,
 }
 
 /// A captioned video, parsed once per summary.
@@ -65,7 +66,26 @@ impl Video {
             events: Vec<Cue>,
         }
         let Page { meta, events } = serde_json::from_str(page_json).map_err(Error::Page)?;
-        let transcript = Transcript::from_cues(events);
+        Self::from_cues(meta, events)
+    }
+
+    /// Reads the captions of the video `meta` describes from a json3 caption body.
+    ///
+    /// # Errors
+    ///
+    /// If `json3` is not a json3 caption body, or its captions hold no text.
+    pub fn from_json3(meta: Meta, json3: &str) -> Result<Self, Error> {
+        #[derive(Deserialize)]
+        struct Json3 {
+            #[serde(default)]
+            events: Vec<Cue>,
+        }
+        let Json3 { events } = serde_json::from_str(json3).map_err(Error::Page)?;
+        Self::from_cues(meta, events)
+    }
+
+    fn from_cues(meta: Meta, cues: Vec<Cue>) -> Result<Self, Error> {
+        let transcript = Transcript::from_cues(cues);
         if transcript.is_empty() {
             return Err(Error::NoCaptions);
         }

@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result};
 use clap::Parser;
-use flemmote::{Format, Video};
+use flemmote::Format;
 use tracing_subscriber::EnvFilter;
 
 /// Writes a short note with timestamps for a YouTube video, using a local model.
@@ -49,7 +49,7 @@ async fn main() -> Result<()> {
         .init();
 
     let id = youtube::video_id(&args.video).context("not a YouTube video URL or ID")?;
-    let video = Video::parse(&youtube::page(&id).await?)?;
+    let video = youtube::video(&id).await?;
     let prompt = video.prompt();
     let completion = model::complete(&prompt, &args.model, args.projector.as_deref()).await?;
     if let Some(path) = &args.trace {

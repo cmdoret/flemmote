@@ -18,12 +18,10 @@ pub(crate) fn append(
     prompt: &Prompt,
     completion: &Completion,
 ) -> Result<()> {
+    let mut messages = prompt.messages();
+    messages.push(json!({"role": "assistant", "content": completion.content}));
     let line = json!({
-        "messages": [
-            {"role": "system", "content": prompt.system},
-            {"role": "user", "content": prompt.user},
-            {"role": "assistant", "content": completion.content},
-        ],
+        "messages": messages,
         "meta": {
             "video": video,
             "model": model,

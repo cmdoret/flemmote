@@ -1,9 +1,12 @@
 //! Captions and metadata from YouTube's player API, asked for as the iOS app does.
 
+use std::time::Duration;
+
 use anyhow::{Context, Result, bail};
+use flemmote::{Meta, Video, clock};
 use reqwest::{Client, Url};
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::json;
 use tracing::info;
 
 const PLAYER_URL: &str = "https://www.youtube.com/youtubei/v1/player?prettyPrint=false";
@@ -63,12 +66,6 @@ struct Track {
     kind: Option<String>,
 }
 
-#[derive(Deserialize)]
-struct Json3 {
-    #[serde(default)]
-    events: Vec<Value>,
-}
-
 /// The ID of the video `input` names: a watch, share, shorts or embed URL, or the bare ID.
 pub(crate) fn video_id(input: &str) -> Option<String> {
     let Ok(url) = Url::parse(input) else {
@@ -111,9 +108,12 @@ fn choose(tracks: &[Track]) -> Option<&Track> {
         .or(asr)
 }
 
-/// The `{meta, events}` of video `id`, for [`flemmote::Video::parse`].
-pub(crate) async fn page(id: &str) -> Result<String> {
-    let client = Client::builder().user_agent(USER_AGENT).build()?;
+/// Video `id`, with its metadata and captions.
+pub(crate) async fn video(id: &str) -> Result<Video> {
+    let client = Client::builder()
+        .user_agent(USER_AGENT)
+        .timeout(Duration::from_secs(30))
+        .build()?;
     let request = json!({
         "context": {"client": {
             "clientName": "IOS",
@@ -164,15 +164,34 @@ pub(crate) async fn page(id: &str) -> Result<String> {
         "captions"
     };
     info!(
-        "Reading captions: {:?} by {} ({}:{:02}, {} {captions})",
+        "Reading captions: {:?} by {} ({}, {} {captions})",
         details.title,
         details.author,
-        length / 60,
-        length % 60,
+        clock(length),
         track.language_code
     );
 
-    let mut url = Url::parse(&track.base_url)?;
+    let json3 = client
+        .get(json3_url(&track.base_url)?)
+        .send()
+        .await?
+        .error_for_status()?
+        .text()
+        .await?;
+    let meta = Meta {
+        id: details.video_id,
+        title: details.title,
+        channel: details.author,
+        // The iOS player response carries no publish date.
+        published: String::new(),
+        description: details.short_description,
+    };
+    Video::from_json3(meta, &json3).context("reading the captions")
+}
+
+/// The caption track at `base_url`, as json3.
+fn json3_url(base_url: &str) -> Result<Url> {
+    let mut url = Url::parse(base_url)?;
     let query: Vec<(String, String)> = url
         .query_pairs()
         .filter(|(key, _)| key != "fmt")
@@ -182,24 +201,7 @@ pub(crate) async fn page(id: &str) -> Result<String> {
         .clear()
         .extend_pairs(query)
         .append_pair("fmt", "json3");
-    let json3: Json3 = client
-        .get(url)
-        .send()
-        .await?
-        .error_for_status()?
-        .json()
-        .await
-        .context("reading the captions")?;
-
-    // The iOS player response carries no publish date.
-    let meta = json!({
-        "id": details.video_id,
-        "title": details.title,
-        "channel": details.author,
-        "published": "",
-        "description": details.short_description,
-    });
-    Ok(json!({"meta": meta, "events": json3.events}).to_string())
+    Ok(url)
 }
 
 #[cfg(test)]
@@ -243,5 +245,11 @@ mod tests {
         assert_eq!(chosen(&tracks[2..]).as_deref(), Some("asr"));
         assert_eq!(chosen(&tracks[..2]).as_deref(), Some("ar"));
         assert_eq!(chosen(&[]), None);
+    }
+
+    #[test]
+    fn replaces_caption_format_with_json3() {
+        let url = json3_url("https://www.youtube.com/api/timedtext?v=ID&fmt=srv3&lang=en").unwrap();
+        assert_eq!(url.query(), Some("v=ID&lang=en&fmt=json3"));
     }
 }
