@@ -58,6 +58,16 @@ nix develop --command just rust::run https://www.youtube.com/watch?v=dQw4w9WgXcQ
 
 Specify `--model <repo>/<file.gguf>` to use a different model.
 
+### GPU
+
+To run the model on an NVIDIA GPU, build `flem` with CUDA. On NixOS, the `cuda` dev shell has the CUDA toolkit and the driver's path:
+
+```sh
+nix develop .#cuda --command cargo run --release -p flemmote-cli --features cuda -- https://youtu.be/aircAruvnKk > note.md
+```
+
+Its first build downloads the CUDA toolkit and compiles the GPU kernels for your card, so it takes longer.
+
 > [!WARNING]
 > The first run downloads the model (4 GB).
 > On an 8-core CPU, the first build takes about 15 minutes, and a 20-minute video 2 to 4 minutes.
