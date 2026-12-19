@@ -34,7 +34,7 @@ The git hooks format and lint on commit. CI runs the same recipes in the `ci` de
 ## Release
 
 ```sh
-just release::bump minor   # or patch, major, x.y.z: commits the CLI's version, tags it
+just release::bump minor   # or patch, major, x.y.z: commits the crates' and the extension's version, tags it
 git push --follow-tags
 ```
 

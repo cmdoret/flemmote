@@ -1,6 +1,6 @@
 [package]
 name = "flemmote-cli"
-version = "0.3.0"
+version.workspace = true
 edition.workspace = true
 description = "Minimal, timestamped PKMS notes from YouTube videos, with a local model"
 license.workspace = true
