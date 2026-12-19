@@ -32,3 +32,22 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
           GH_TOKEN: ${{ github.token }}
+
+  extension:
+    name: Upload extension
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to upload to the release
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+
+      # WASM and JS link nothing from /nix/store: the dev shell is fine here.
+      - name: Build and upload extension
+        run: nix develop .#ci --command just release::upload-extension "$TAG"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}

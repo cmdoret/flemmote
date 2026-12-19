@@ -38,7 +38,7 @@ just release::bump minor   # or patch, major, x.y.z: commits the crates' and the
 git push --follow-tags
 ```
 
-Then publish a GitHub release of the tag. CI builds `flem` on each machine and uploads it.
+Then publish a GitHub release of the tag. CI builds `flem` on each machine, zips the extension, and uploads them.
 
 ## Code
 
