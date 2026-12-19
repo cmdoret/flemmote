@@ -102,5 +102,5 @@ OLLAMA_ORIGINS='chrome-extension://*,moz-extension://*' OLLAMA_CONTEXT_LENGTH=32
 
 ## Docs
 
-[🏗️ Architecture](docs/architecture.md) | [ 👥 Contributing](docs/contributing.md)
+[🏗️ Architecture](docs/architecture.md) | [ 👥 Contributing](docs/contributing.md) | [🔒 Privacy](docs/privacy.md)
 --|--

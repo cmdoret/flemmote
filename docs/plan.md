@@ -19,7 +19,7 @@ Everything in the Rust binary: no LLM server, no yt-dlp, no ffmpeg.
 - [ ] No captions: audio → 16 kHz mono (symphonia, rubato) → local ASR (whisper-rs, candle's Whisper, or Gemma 4's audio input on 20 s windows) → cues.
   - Downloading the audio is the hard part: YouTube's stream URLs need its JS challenges solved.
 
-Constraint: YouTube ToS forbids downloading, so never publish to the Chrome Web Store.
+Constraint: YouTube's ToS and the Chrome Web Store forbid downloading YouTube content. The extension only reads the captions, but it must never download.
 
 ## Later (only if needed)
 
