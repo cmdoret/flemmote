@@ -2,6 +2,9 @@
 
 Turns a YouTube video into a short note for Obsidian or Logseq, listing key points with timestamps.
 
+[![Available in the Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install-4285F4?style=for-the-badge&logo=chromewebstore&logoColor=white)](https://chromewebstore.google.com/detail/flemmote/pbggbbkpekdcknoakaimideajbigmbeb)
+[![Firefox Add-ons: coming soon](https://img.shields.io/badge/Firefox_Add--ons-Coming_soon-lightgrey?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](#browser-extension)
+
 <sub>**flem·mote** /flɛ.mɔt/ · *flemme* (French for "can't be bothered") + *note*</sub>
 
 ---
