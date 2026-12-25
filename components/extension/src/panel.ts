@@ -28,7 +28,9 @@ interface Player extends HTMLElement {
 interface PlayerResponse {
   videoDetails?: { videoId: string; title: string; author: string; shortDescription?: string };
   microformat?: { playerMicroformatRenderer?: { publishDate?: string } };
-  captions?: { playerCaptionsTracklistRenderer?: { captionTracks?: CaptionTrack[] } };
+  captions?: {
+    playerCaptionsTracklistRenderer?: { captionTracks?: CaptionTrack[]; audioTracks?: { audioTrackId?: string }[] };
+  };
 }
 interface CaptionTrack {
   baseUrl: string;
@@ -73,13 +75,23 @@ async function grabCaptions() {
     description: details.shortDescription ?? "",
   };
 
-  // Prefer a manual track in the spoken language (= the auto-caption language), then auto captions.
-  const tracks = response.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? [];
-  const asr = tracks.find((t) => t.kind === "asr");
-  const track = tracks.find((t) => t.kind !== "asr" && (!asr || t.languageCode === asr.languageCode)) ?? asr;
+  // Prefer a manual track in the spoken language, then auto captions. The original audio's ID ends in ".4":
+  // dubbed videos have auto captions for each dub too. Single-audio videos have no ID.
+  const { captionTracks: tracks = [], audioTracks = [] } = response.captions?.playerCaptionsTracklistRenderer ?? {};
+  const isAuto = (t: CaptionTrack) => t.kind === "asr";
+  const spoken =
+    audioTracks.find((a) => a.audioTrackId?.endsWith(".4"))?.audioTrackId?.slice(0, -2) ??
+    tracks.find(isAuto)?.languageCode;
+  // The exact language first, then its regional variants: "fr" for "fr-FR".
+  const primary = (lang?: string) => lang?.split("-")[0];
+  const inSpoken = [
+    ...tracks.filter((t) => t.languageCode === spoken),
+    ...tracks.filter((t) => primary(t.languageCode) === primary(spoken)),
+  ];
+  const track = inSpoken.find((t) => !isAuto(t)) ?? inSpoken[0] ?? tracks[0];
   if (!track) return { error: "This video has no captions." };
 
-  const fetchJson3 = async (url: string): Promise<Json3 | null> => {
+  const fetchJson3 = async (url: string | URL): Promise<Json3 | null> => {
     try {
       const json3Url = new URL(url, location.href);
       json3Url.searchParams.set("fmt", "json3");
@@ -89,13 +101,20 @@ async function grabCaptions() {
       return null;
     }
   };
-  // The last caption URL the player fetched for this video, with its PO token (pot). Our own
-  // baseUrl fetch is in the timings too, without one: YouTube answers it with nothing.
+  // The last URL the player fetched in this language, untranslated (tlang), with its PO token (pot).
+  // Our own baseUrl fetch is in the timings too, without one: YouTube answers it with nothing.
   const playerUrl = () =>
     performance
       .getEntriesByType("resource")
-      .map((entry) => entry.name)
-      .filter((name) => name.includes("/api/timedtext") && name.includes(`v=${meta.id}`) && /[?&]pot=/.test(name))
+      .map((entry) => new URL(entry.name))
+      .filter(
+        ({ pathname, searchParams: query }) =>
+          pathname === "/api/timedtext" &&
+          query.get("v") === meta.id &&
+          query.get("lang") === track.languageCode &&
+          query.has("pot") &&
+          !query.has("tlang"),
+      )
       .at(-1);
 
   let data = await fetchJson3(track.baseUrl);
