@@ -56,6 +56,15 @@ struct Captions {
 struct Tracklist {
     #[serde(default)]
     caption_tracks: Vec<Track>,
+    #[serde(default)]
+    audio_tracks: Vec<AudioTrack>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct AudioTrack {
+    /// Like `fr-FR.4`. Missing if the video has a single audio track.
+    audio_track_id: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -96,20 +105,64 @@ fn is_id(s: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
-/// A manual track in the spoken language (that of the auto captions), else the auto captions.
-fn choose(tracks: &[Track]) -> Option<&Track> {
-    let asr = tracks.iter().find(|t| t.kind.as_deref() == Some("asr"));
-    tracks
-        .iter()
-        .find(|t| {
-            t.kind.as_deref() != Some("asr")
-                && asr.is_none_or(|asr| t.language_code == asr.language_code)
-        })
-        .or(asr)
+impl Track {
+    fn is_auto(&self) -> bool {
+        self.kind.as_deref() == Some("asr")
+    }
 }
 
-/// Video `id`, with its metadata and captions.
-pub(crate) async fn video(id: &str) -> Result<Video> {
+impl Tracklist {
+    /// The track in `lang`. By default, the one in the spoken language, else the first.
+    fn choose(&self, lang: Option<&str>) -> Result<&Track> {
+        let first = self
+            .caption_tracks
+            .first()
+            .context("this video has no captions")?;
+        let Some(lang) = lang else {
+            let spoken = self.spoken().and_then(|lang| self.in_language(lang));
+            return Ok(spoken.unwrap_or(first));
+        };
+        self.in_language(lang).with_context(|| {
+            let mut available: Vec<&str> = self
+                .caption_tracks
+                .iter()
+                .map(|t| t.language_code.as_str())
+                .collect();
+            available.sort_unstable();
+            available.dedup();
+            format!("no captions in {lang:?}, only in: {}", available.join(", "))
+        })
+    }
+
+    /// The language of the original audio, whose ID ends in `.4`, else that of the auto captions.
+    /// Dubbed videos have auto captions for each dub too.
+    fn spoken(&self) -> Option<&str> {
+        self.audio_tracks
+            .iter()
+            .find_map(|audio| audio.audio_track_id.as_deref()?.strip_suffix(".4"))
+            .or_else(|| {
+                let auto = self.caption_tracks.iter().find(|t| t.is_auto())?;
+                Some(&auto.language_code)
+            })
+    }
+
+    /// The best track in `lang` or a regional variant of it: manual rather than auto captions,
+    /// then the exact language.
+    fn in_language(&self, lang: &str) -> Option<&Track> {
+        self.caption_tracks
+            .iter()
+            .filter(|t| primary(&t.language_code) == primary(lang))
+            .min_by_key(|t| (t.is_auto(), t.language_code != lang))
+    }
+}
+
+/// The language of the code `lang`, without its region: `pt` for `pt-BR`.
+fn primary(lang: &str) -> &str {
+    lang.split_once('-').map_or(lang, |(primary, _)| primary)
+}
+
+/// Video `id`, with its metadata and its captions in `lang`, by default the spoken language.
+pub(crate) async fn video(id: &str, lang: Option<&str>) -> Result<Video> {
     let client = Client::builder()
         .user_agent(USER_AGENT)
         .timeout(Duration::from_secs(30))
@@ -150,15 +203,10 @@ pub(crate) async fn video(id: &str) -> Result<Video> {
     let details = response
         .video_details
         .context("YouTube sent no video details")?;
-    let track = choose(
-        &response
-            .captions
-            .player_captions_tracklist_renderer
-            .caption_tracks,
-    )
-    .context("this video has no captions")?;
+    let tracks = response.captions.player_captions_tracklist_renderer;
+    let track = tracks.choose(lang)?;
     let length: u32 = details.length_seconds.parse().unwrap_or_default();
-    let captions = if track.kind.as_deref() == Some("asr") {
+    let captions = if track.is_auto() {
         "auto-captions"
     } else {
         "captions"
@@ -228,23 +276,56 @@ mod tests {
         }
     }
 
-    #[test]
-    fn prefers_manual_captions_in_spoken_language() {
-        let track = |url: &str, lang: &str, kind: Option<&str>| Track {
-            base_url: url.into(),
-            language_code: lang.into(),
-            kind: kind.map(Into::into),
+    /// The caption track chosen among `captions`, named by language, `auto:` before auto captions.
+    fn chosen(captions: &[&str], audio: &[&str], lang: Option<&str>) -> Option<String> {
+        let caption_tracks = captions.iter().map(|name| Track {
+            base_url: (*name).into(),
+            language_code: name.trim_start_matches("auto:").into(),
+            kind: name.starts_with("auto:").then(|| "asr".into()),
+        });
+        let audio_tracks = audio.iter().map(|id| AudioTrack {
+            audio_track_id: Some((*id).into()),
+        });
+        let tracks = Tracklist {
+            caption_tracks: caption_tracks.collect(),
+            audio_tracks: audio_tracks.collect(),
         };
-        let tracks = [
-            track("ar", "ar", None),
-            track("en", "en", None),
-            track("asr", "en", Some("asr")),
-        ];
-        let chosen = |tracks: &[Track]| choose(tracks).map(|t| t.base_url.clone());
-        assert_eq!(chosen(&tracks).as_deref(), Some("en"));
-        assert_eq!(chosen(&tracks[2..]).as_deref(), Some("asr"));
-        assert_eq!(chosen(&tracks[..2]).as_deref(), Some("ar"));
-        assert_eq!(chosen(&[]), None);
+        tracks.choose(lang).ok().map(|t| t.base_url.clone())
+    }
+
+    #[test]
+    fn defaults_to_spoken_language() {
+        let dubbed = chosen(&["auto:en", "auto:fr"], &["en-US.10", "fr-FR.4"], None);
+        assert_eq!(dubbed.as_deref(), Some("auto:fr"));
+        for (captions, expected) in [
+            (&["ar", "en", "auto:en"][..], Some("en")),
+            (&["ar", "auto:en"], Some("auto:en")),
+            (&["ar", "en"], Some("ar")),
+            (&[], None),
+        ] {
+            assert_eq!(
+                chosen(captions, &[], None).as_deref(),
+                expected,
+                "{captions:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn chooses_requested_language() {
+        let captions = ["auto:fr-FR", "auto:pt-BR", "pt", "zh-CN", "zh-TW"];
+        for (lang, expected) in [
+            ("fr", Some("auto:fr-FR")),
+            ("pt-BR", Some("pt")),
+            ("zh-TW", Some("zh-TW")),
+            ("de", None),
+        ] {
+            assert_eq!(
+                chosen(&captions, &[], Some(lang)).as_deref(),
+                expected,
+                "{lang}"
+            );
+        }
     }
 
     #[test]
