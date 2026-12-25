@@ -19,7 +19,7 @@ Keep names and numbers. Drop adjectives, examples, comparisons and explanations,
 For example, not \"The new battery lasts about 20 hours, which means you can work a whole day without charging it.\" \
 but \"Battery lasts about 20 hours.\"\n\
 - tags: up to 5 lowercase topics.\n\
-Write in the language of the transcript. Answer with JSON only.";
+Answer with JSON only.";
 
 /// Characters of the video description sent as context.
 const DESCRIPTION_CHARS: usize = 500;
@@ -62,24 +62,27 @@ impl Prompt {
 
 pub(crate) fn prompt(meta: &Meta, transcript: &Transcript) -> Prompt {
     let description: String = meta.description.chars().take(DESCRIPTION_CHARS).collect();
+    // Models write the fields in this order: after the points, a small one keeps to their language.
     let schema = json!({
         "type": "object",
         "additionalProperties": false,
-        "required": ["summary", "points", "tags"],
+        "required": ["points", "summary", "tags"],
         "properties": {
-            "summary": {"type": "string"},
-            "tags": {"type": "array", "items": {"type": "string"}},
             "points": {"type": "array", "items": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": ["t", "text"],
                 "properties": {"t": {"type": "integer"}, "text": {"type": "string"}}
-            }}
+            }},
+            "summary": {"type": "string"},
+            "tags": {"type": "array", "items": {"type": "string"}}
         }
     });
+    // The language comes last and explicitly: small models otherwise answer in that of the title.
     let user = format!(
-        "Title: {}\nChannel: {}\nDescription: {description}\n\nTranscript:\n{transcript}",
-        meta.title, meta.channel
+        "Title: {}\nChannel: {}\nDescription: {description}\n\nTranscript:\n{transcript}\n\
+        Write the summary, points and tags in the language with code \"{}\".",
+        meta.title, meta.channel, meta.lang
     );
     Prompt {
         system: SYSTEM_PROMPT,
@@ -130,13 +133,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn request_truncates_description() {
+    fn request_truncates_description_and_ends_with_language() {
         let meta = Meta {
             id: "ID".into(),
             title: "T".into(),
             channel: "C".into(),
             published: String::new(),
             description: "d".repeat(DESCRIPTION_CHARS + 1),
+            lang: "de".into(),
         };
         let body: Value = serde_json::from_str(&request(
             &prompt(&meta, &Transcript::from_cues(vec![])),
@@ -151,6 +155,7 @@ mod tests {
             user.contains(&format!("Description: {}\n", "d".repeat(DESCRIPTION_CHARS))),
             "{user}"
         );
+        assert!(user.ends_with(r#"language with code "de"."#), "{user}");
     }
 
     #[test]

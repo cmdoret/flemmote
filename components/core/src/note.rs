@@ -151,6 +151,7 @@ mod tests {
             channel: "Chan".into(),
             published: "2024-01-02".into(),
             description: String::new(),
+            lang: "en".into(),
         };
         let events = r#"[{"tStartMs": 0, "segs": [{"utf8": "a"}]}, {"tStartMs": 25000, "segs": [{"utf8": "d"}]},
             {"tStartMs": 83200, "segs": [{"utf8": "e"}]}, {"tStartMs": 3725000, "segs": [{"utf8": "f"}]}]"#;

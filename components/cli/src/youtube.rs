@@ -233,6 +233,7 @@ pub(crate) async fn video(id: &str, lang: Option<&str>) -> Result<Video> {
         // The iOS player response carries no publish date.
         published: String::new(),
         description: details.short_description,
+        lang: track.language_code.clone(),
     };
     Video::from_json3(meta, &json3).context("reading the captions")
 }

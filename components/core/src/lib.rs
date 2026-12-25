@@ -43,6 +43,8 @@ pub struct Meta {
     /// `YYYY-MM-DD`, or empty if unknown.
     pub published: String,
     pub description: String,
+    /// Language code of the captions, like `fr` or `pt-BR`: the note is written in it.
+    pub lang: String,
 }
 
 /// A captioned video, parsed once per summary.
@@ -155,7 +157,7 @@ mod tests {
     #[test]
     fn summarizes_page_end_to_end() {
         let page = r#"{
-            "meta": {"id": "ID", "title": "T", "channel": "C", "published": "2024-01-02", "description": ""},
+            "meta": {"id": "ID", "title": "T", "channel": "C", "published": "2024-01-02", "description": "", "lang": "en"},
             "events": [
                 {"tStartMs": 0, "segs": [{"utf8": "hel"}, {"utf8": "lo"}]},
                 {"tStartMs": 1000},
@@ -186,7 +188,7 @@ mod tests {
 
     #[test]
     fn rejects_captions_without_text() {
-        let page = r#"{"meta": {"id": "", "title": "", "channel": "", "published": "", "description": ""},
+        let page = r#"{"meta": {"id": "", "title": "", "channel": "", "published": "", "description": "", "lang": "en"},
             "events": [{"tStartMs": 0, "segs": [{"utf8": "\n"}]}]}"#;
         assert!(matches!(Video::parse(page), Err(Error::NoCaptions)));
     }

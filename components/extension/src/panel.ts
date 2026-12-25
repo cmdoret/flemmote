@@ -137,7 +137,7 @@ async function grabCaptions() {
   }
   if (!data) return { error: "YouTube returned no captions. Reload the page, then retry." };
 
-  return { meta, events: data.events ?? [] };
+  return { meta: { ...meta, lang: track.languageCode }, events: data.events ?? [] };
 }
 
 async function summarize() {
