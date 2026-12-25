@@ -19,6 +19,9 @@ use tracing_subscriber::EnvFilter;
 struct Args {
     /// The video: its URL or ID.
     video: String,
+    /// The captions' language, as a code like fr or pt-BR. By default, the one spoken in the video.
+    #[arg(long, value_name = "CODE")]
+    lang: Option<String>,
     /// The note's format: markdown, logseq or json.
     #[arg(long, default_value = "markdown")]
     format: Format,
@@ -49,7 +52,7 @@ async fn main() -> Result<()> {
         .init();
 
     let id = youtube::video_id(&args.video).context("not a YouTube video URL or ID")?;
-    let video = youtube::video(&id).await?;
+    let video = youtube::video(&id, args.lang.as_deref()).await?;
     let prompt = video.prompt();
     let completion = model::complete(&prompt, &args.model, args.projector.as_deref()).await?;
     if let Some(path) = &args.trace {
